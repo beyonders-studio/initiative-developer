@@ -9,7 +9,7 @@
       "fr": "Compteurs"
     },
     "instance_name": {
-      "en": "Counter group",
+      "en": "Counter Group",
       "de": "Zählergruppe",
       "es": "Grupo de contadores",
       "fr": "Groupe de compteurs"
@@ -74,15 +74,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "table",
-          "columns": [
-            "name",
-            "description",
-            "tags",
-            "updated_at"
-          ]
         }
       ],
       "detail": {
@@ -288,7 +279,7 @@
         "layouts": {
           "lists": [
             {
-              "kind": "grid",
+              "kind": "rows",
               "card": {
                 "type": "card",
                 "props": {
@@ -296,10 +287,18 @@
                 },
                 "children": [
                   {
-                    "type": "field",
+                    "type": "stack",
                     "props": {
-                      "field": "name"
-                    }
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "field",
+                        "props": {
+                          "field": "name"
+                        }
+                      }
+                    ]
                   },
                   {
                     "type": "field",
@@ -382,14 +381,35 @@
               ]
             },
             {
-              "kind": "table",
-              "columns": [
-                "name",
-                "count",
-                "min",
-                "max",
-                "step"
-              ],
+              "kind": "grid",
+              "card": {
+                "type": "card",
+                "props": {
+                  "tint": "color"
+                },
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "align": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "field",
+                        "props": {
+                          "field": "name"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "field",
+                    "props": {
+                      "field": "count"
+                    }
+                  }
+                ]
+              },
               "displays": {
                 "count": {
                   "from": "view_mode"
@@ -570,6 +590,7 @@
           "fr": "Réinitialiser"
         },
         "on": "counter",
+        "icon": "rotate-ccw",
         "write": "{\"set\": {\"count\": item.($start := initial_count; (min != null and $start < min) ? min : (max != null and $start > max) ? max : $start)}}"
       },
       {
@@ -581,6 +602,7 @@
           "fr": "Tout réinitialiser"
         },
         "on": "counter_group",
+        "icon": "rotate-ccw",
         "confirm": {
           "en": "Reset every counter in this group to its initial value?",
           "de": "Jeden Zähler in dieser Gruppe auf seinen Anfangswert zurücksetzen?",
@@ -596,7 +618,7 @@
     "tool"
   ],
   "default_name": "Counters",
-  "min_plugin_api": "11.2",
+  "min_plugin_api": "11.3",
   "dashboards": [
     {
       "uid": "8V57MMR212TEY5",

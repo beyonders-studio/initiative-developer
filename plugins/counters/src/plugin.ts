@@ -11,6 +11,7 @@
 
 import {
   definePlugin,
+  type LayoutCard,
   type LayoutCardField,
   type LayoutDetailField,
   type LayoutDetailPart,
@@ -29,6 +30,14 @@ const required = (key: string): LayoutDetailField => ({ type: "field", props: { 
 /** A row's name with the menu of what else can be done with it, across the top
  *  of its page. */
 const titleBar: LayoutDetailPart = { type: "stack", props: { direction: "row", gap: "sm", align: "start" }, children: [field("name"), { type: "actions" }] };
+
+/** A counter as Initiative drew it before it was a plug-in: a card in its
+ *  colour, its name centered over its count. */
+const counterCard: LayoutCard = {
+  type: "card",
+  props: { tint: "color" },
+  children: [{ type: "stack", props: { align: "center" }, children: [field("name")] }, field("count")],
+};
 
 /** A counter's count, drawn in the look its own view mode names. */
 const countLook: Record<string, ToolDisplayFrom> = { count: { from: "view_mode" } };
@@ -58,14 +67,15 @@ const STARTING_COUNT =
 export const tool: Tool = {
   key: "counter_group",
   name: { en: "Counters", de: "Zähler", es: "Contadores", fr: "Compteurs" },
-  instance_name: { en: "Counter group", de: "Zählergruppe", es: "Grupo de contadores", fr: "Groupe de compteurs" },
+  instance_name: { en: "Counter Group", de: "Zählergruppe", es: "Grupo de contadores", fr: "Groupe de compteurs" },
   icon: "gauge",
   fields: [{ key: "description", name: { en: "Description", de: "Beschreibung", es: "Descripción", fr: "Description" }, kind: "text" }],
   layouts: {
     lists: [
       // An initiative's counter groups, as cards: each its first four counters
       // in their colours, each its name and count, over its name, its
-      // description and its tags.
+      // description and its tags. Its list and its tags are Initiative's own,
+      // as the built-in tool's were.
       {
         kind: "grid",
         card: {
@@ -79,7 +89,6 @@ export const tool: Tool = {
         },
       },
       // Or as a table.
-      { kind: "table", columns: ["name", "description", "tags", "updated_at"] },
     ],
     // A group's page: its name and menu, its description, then its tags and
     // properties, across the top; Initiative lists its counters, and what it
@@ -143,16 +152,11 @@ export const tool: Tool = {
       ],
       layouts: {
         lists: [
-          // A group's counters, as cards in their colours: each its name over
-          // its count, drawn in the counter's own look.
-          {
-            kind: "grid",
-            card: { type: "card", props: { tint: "color" }, children: [field("name"), field("count")] },
-            displays: countLook,
-            presets: counterSorts,
-          },
-          // Or as a table.
-          { kind: "table", columns: ["name", "count", "min", "max", "step"], displays: countLook, presets: counterSorts },
+          // A group's counters one under another, each in its colour with its
+          // name centered over its count, drawn in the counter's own look; or
+          // the same cards as a grid. The two the built-in tool offered.
+          { kind: "rows", card: counterCard, displays: countLook, presets: counterSorts },
+          { kind: "grid", card: counterCard, displays: countLook, presets: counterSorts },
         ],
         // A counter's page, as Initiative ships it today: its name and menu
         // across the top, its count and what it links to in the middle, and
@@ -179,12 +183,14 @@ export const tool: Tool = {
       id: "reset",
       name: { en: "Reset", de: "Zurücksetzen", es: "Restablecer", fr: "Réinitialiser" },
       on: "counter",
+      icon: "rotate-ccw",
       write: `{"set": {"count": item.${STARTING_COUNT}}}`,
     },
     {
       id: "reset_all",
       name: { en: "Reset All", de: "Alle zurücksetzen", es: "Restablecer todo", fr: "Tout réinitialiser" },
       on: "counter_group",
+      icon: "rotate-ccw",
       confirm: {
         en: "Reset every counter in this group to its initial value?",
         de: "Jeden Zähler in dieser Gruppe auf seinen Anfangswert zurücksetzen?",
@@ -202,8 +208,9 @@ export default definePlugin({
   // it converts today's counters into are the ones it has documented.
   uid: "TSJVTCM0S7GV2X",
   name: "Counters",
-  // The tool block is plug-in API 11.1's, and a tool plug-in's dashboards 11.2's.
-  minPluginApi: "11.2",
+  // The tool block is plug-in API 11.1's, a tool plug-in's dashboards 11.2's,
+  // and its rows and centered stacks 11.3's.
+  minPluginApi: "11.3",
   tool,
   // Its Counter board: one counter as the headline, its progress toward the
   // goal, and the rest of its group charted. Each tile is a query over the
@@ -260,17 +267,17 @@ export default definePlugin({
       },
       {
         path: "assets/counters-group.png",
-        alt: "A counter group's counters as a grid of colored cards, each with its name, its count and minus and plus buttons, drawn as a progress bar, a number or a segmented clock.",
+        alt: "A counter group's counters one under another in their colors, each with its name over its count between large minus and plus buttons, drawn as a progress bar, a number or a segmented clock.",
       },
       {
         path: "assets/counters-full-screen.png",
         alt: "A counter full screen: its count, 38, large in the middle, with wide minus and plus buttons along the bottom.",
       },
     ],
-    version: "1.1.0",
+    version: "1.2.0",
     // The first Initiative that builds a tool from a tool plug-in, and a
     // tool plug-in's dashboards.
     minAppVersion: "0.80.0",
-    releaseNotes: "Brings the Counter board: one counter as the headline, its progress toward the goal, and the rest of its group charted alongside. Needs an Initiative serving plug-in API 11.2.",
+    releaseNotes: "Counters look as they did when they were built in: a group's counters one under another, or as a grid, each in its color with its name over its count. Needs an Initiative serving plug-in API 11.3.",
   },
 });
