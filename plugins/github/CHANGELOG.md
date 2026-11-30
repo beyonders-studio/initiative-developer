@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- An organization that already has the GitHub App can be connected, so
+  several communities can connect the same one. Connecting signs you in to
+  GitHub first and connects the installation you control. Several are listed
+  to pick from, and GitHub's install page opens only when you control none.
+
 ## [9.0.0]
 
 Built for Initiative 0.80.0. The listing pictures a member's own GitHub
