@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 1.2.0 lists a group's counters as the built-in tool did: one under another,
+  or as a grid, each card in the counter's color with its name centered over
+  its count. The table of counters is gone, as the built-in tool had none.
+  Reset and Reset All show their icon, and the Counters tab lists groups as
+  cards or in Initiative's own list, as before. Needs plug-in API 11.3.
+
 ### Added
 
 - 1.1.0 brings the Counter board, a dashboard of one counter as the headline,
