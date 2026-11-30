@@ -302,8 +302,8 @@
               }
             }
           ],
-          "map": "(\n            $claimed := params.installation_id;\n            $held := steps.installations.body[$string(id) = $claimed][0];\n            $account := $held.account;\n            $controls := $account.type = \"Organization\"\n              ? $exists(steps.memberships.body[organization.id = $account.id and state = \"active\" and role = \"admin\"])\n              : $account.type = \"User\" and $account.id = steps.user.body.id;\n            $controls\n              ? {\"values\": {\"owner\": $account.login, \"installation_id\": $held.id, \"owner_type\": $account.type}, \"account_label\": $account.login}\n              : {}\n          )",
-          "refuse_when": "$not($exists(result.values.owner) and $exists(result.values.installation_id))",
+          "map": "(\n            $claimed := params.installation_id;\n            $memberships := steps.memberships.body;\n            $user := steps.user.body;\n            $controls := function($account) {\n              $account.type = \"Organization\"\n                ? $exists($memberships[organization.id = $account.id and state = \"active\" and role = \"admin\"])\n                : $account.type = \"User\" and $account.id = $user.id\n            };\n            $choice := function($held) {\n              {\"values\": {\"owner\": $held.account.login, \"installation_id\": $held.id, \"owner_type\": $held.account.type}, \"account_label\": $held.account.login}\n            };\n            $exists($claimed)\n              ? (\n                  $held := steps.installations.body[$string(id) = $claimed][0];\n                  $held and $controls($held.account) ? $choice($held) : {}\n                )\n              : {\"choices\": [steps.installations.body[$controls(account)].$choice($)]}\n          )",
+          "refuse_when": "$not(($exists(result.values.owner) and $exists(result.values.installation_id)) or $exists(result.choices))",
           "code": "installation-not-held"
         }
       },

@@ -16,23 +16,44 @@ const API = "https://api.github.com";
 const MEMBERSHIPS = `${API}/user/memberships/orgs?state=active&page=1&per_page=100`;
 
 /**
- * Connecting the installation the install page returned, with the person's
+ * Connecting the organization: signed in with no installation claimed, or
+ * back from the install page with the one it returned, with the person's
  * installations (every page of them), their organization memberships and
  * their own account as GitHub answers them.
  */
 const installed = (
-  installationId: string,
+  installationId?: string,
   { installations = [recorded("rest/user-installations")], memberships = recorded("rest/user-memberships") }: {
     installations?: unknown[];
     memberships?: unknown;
   } = {}
 ) =>
   runAfterConnect(plugin, WORKSPACE, {
-    params: { installation_id: installationId },
+    params: installationId === undefined ? {} : { installation_id: installationId },
     responses: [...installations, memberships, recorded("rest/user")].map((body) => ({ body })),
   });
 
 describe("after_connect for the organization", () => {
+  it("answers the installations the person controls, to pick from", async () => {
+    expect(await installed()).toMatchObject({
+      result: {
+        choices: [
+          { values: { owner: "acme", installation_id: 42, owner_type: "Organization" }, account_label: "acme" },
+          { values: { owner: "alice", installation_id: 43, owner_type: "User" }, account_label: "alice" },
+        ],
+      },
+    });
+  });
+
+  it("answers no installation to pick when the person controls none", async () => {
+    const theirs = recorded("rest/user-installations").installations.filter(
+      (installation: { id: number }) => installation.id === 41 || installation.id === 44
+    );
+    expect(await installed(undefined, { installations: [{ installations: theirs }] })).toMatchObject({
+      result: { choices: [] },
+    });
+  });
+
   it("records an organization's installation for one of its admins", async () => {
     const run = await installed("42");
     expect(run.requests).toEqual(

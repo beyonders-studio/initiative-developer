@@ -311,18 +311,30 @@ export default definePlugin({
             },
             { name: "user", request: rest("GET", `"/user"`, { connection: null }) },
           ],
+          // Signed in with no installation claimed: the installations the
+          // person controls, to pick from (none sends them to the install
+          // page). Back from the install page: the one it returned.
           map: `(
             $claimed := params.installation_id;
-            $held := steps.installations.body[$string(id) = $claimed][0];
-            $account := $held.account;
-            $controls := $account.type = "Organization"
-              ? $exists(steps.memberships.body[organization.id = $account.id and state = "active" and role = "admin"])
-              : $account.type = "User" and $account.id = steps.user.body.id;
-            $controls
-              ? {"values": {"owner": $account.login, "installation_id": $held.id, "owner_type": $account.type}, "account_label": $account.login}
-              : {}
+            $memberships := steps.memberships.body;
+            $user := steps.user.body;
+            $controls := function($account) {
+              $account.type = "Organization"
+                ? $exists($memberships[organization.id = $account.id and state = "active" and role = "admin"])
+                : $account.type = "User" and $account.id = $user.id
+            };
+            $choice := function($held) {
+              {"values": {"owner": $held.account.login, "installation_id": $held.id, "owner_type": $held.account.type}, "account_label": $held.account.login}
+            };
+            $exists($claimed)
+              ? (
+                  $held := steps.installations.body[$string(id) = $claimed][0];
+                  $held and $controls($held.account) ? $choice($held) : {}
+                )
+              : {"choices": [steps.installations.body[$controls(account)].$choice($)]}
           )`,
-          refuse_when: "$not($exists(result.values.owner) and $exists(result.values.installation_id))",
+          refuse_when:
+            "$not(($exists(result.values.owner) and $exists(result.values.installation_id)) or $exists(result.choices))",
           code: "installation-not-held",
         },
       },

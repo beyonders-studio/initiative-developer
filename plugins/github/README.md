@@ -122,12 +122,18 @@ six are set.
 
 ### 3. On GitHub
 
-3. GitHub's install page opens. Choose the account and the repositories the
-   plug-in may see. Only an owner of that account can finish; anyone else sends a
-   request for an owner to approve, and Initiative says it is waiting.
-4. GitHub asks you to authorize once, and Initiative checks that you control
-   the account the installation is on: an admin of the organization, or the
-   user it is installed for. You are sent back to Initiative, connected.
+3. GitHub asks you to authorize once. Initiative lists the GitHub App's
+   installations on accounts you control: an organization you are an admin
+   of, or your own account. One connects at once. Several are listed for you
+   to pick the one this community uses, and you are sent back connected.
+4. When you control no installation yet, GitHub's install page opens. Choose
+   the account and the repositories the plug-in may see. Only an owner of that
+   account can finish; anyone else sends a request for an owner to approve,
+   and Initiative says it is waiting. Back from it, Initiative checks once
+   more that you control the account it is installed on.
+
+   Several communities can connect the same organization: each connects it
+   from its own settings, and each gets its updates.
 5. Each member who wants their review queue, their own review requests and pull
    requests, who starts branches from tasks, or whose automations write to
    GitHub as them, connects *Your GitHub account* in the plug-in's settings.
