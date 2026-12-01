@@ -76,6 +76,7 @@ export const READ_IDS = ids(READ);
 export const FIELD = {
   pullRequests: "github.pull_requests",
   branches: "github.branches",
+  commits: "github.commits",
 } as const;
 
 /** The install's own setting: the prefix a task's reference starts with, such as `acme` in `acme-42`. */

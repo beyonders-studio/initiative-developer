@@ -764,6 +764,10 @@ describe("a task's links", () => {
       requests: [],
       change: { remove: { [FIELD.branches]: [`branch:acme/widgets:${NEW_BRANCH}`] } },
     });
+    expect(await unlink("commit:acme/widgets@a1a2a3a4")).toEqual({
+      requests: [],
+      change: { remove: { [FIELD.commits]: ["commit:acme/widgets@a1a2a3a4"] } },
+    });
   });
 
   it("the refresh re-reads what changed since a quarter of an hour before its last run, for every task holding it", async () => {
