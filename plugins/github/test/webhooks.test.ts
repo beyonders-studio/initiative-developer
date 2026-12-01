@@ -153,7 +153,7 @@ describe("announcements", () => {
     for (const action of ["published", "created", "edited", "deleted"]) {
       expect(await deliver("release", changed("deliveries/release", (payload) => (payload.action = action)))).toEqual({});
     }
-    expect(await deliver("push", { ref: "refs/heads/main", installation: { id: 42 }, repository: recorded("deliveries/issues").repository })).toEqual({});
+    expect(await deliver("fork", { installation: { id: 42 }, repository: recorded("deliveries/issues").repository })).toEqual({});
   });
 });
 
@@ -233,6 +233,49 @@ describe("links", () => {
     });
     const tag = changed("deliveries/create", (payload) => Object.assign(payload, { ref: "v1" }));
     expect(await deliver("delete", tag)).toEqual({});
+  });
+
+  describe("commits", () => {
+    const FIX = "a1a2a3a4a5a6a7a8a9a0b1b2b3b4b5b6b7b8b9b0";
+    const TEST = "c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2";
+
+    /** A commit's link, as a push gives it. */
+    const commit = (sha: string, text: string) => ({ ref: `commit:acme/widgets@${sha}`, url: `https://github.com/acme/widgets/commit/${sha}`, text });
+
+    /** A push of `commits`. */
+    const push = (commits: unknown[], install = PREFIXES) => deliver("push", changed("deliveries/push", (payload) => (payload.commits = commits)), install);
+
+    /** One commit, `FIX`, with `message`. */
+    const one = (message: string, distinct = true) => ({ id: FIX, message, url: `https://github.com/acme/widgets/commit/${FIX}`, distinct });
+
+    it("links each pushed commit to the tasks its message names, a task taking every commit that names it in one change", async () => {
+      const fix = commit(FIX, "a1a2a3a Fix the build for acme-42");
+      expect(await deliver("push", recorded("deliveries/push"))).toEqual({
+        writes: [
+          { target: { kind: "task", id: 42 }, upsert: { [FIELD.commits]: [fix, commit(TEST, "c3c4d5e Test the fix (ACME-42)")] } },
+          { target: { kind: "task", id: 7 }, upsert: { [FIELD.commits]: [fix] } },
+        ],
+      });
+      // An install with no prefix has no references.
+      expect(await deliver("push", recorded("deliveries/push"), {})).toEqual({ writes: [] });
+    });
+
+    it("leaves a commit already pushed, such as a merged branch's, and a push with none", async () => {
+      expect(await push([one("Fix acme-42", false)])).toEqual({ writes: [] });
+      expect(await push([])).toEqual({ writes: [] });
+    });
+
+    it("shows the start of a long first line", async () => {
+      const long = `Fix acme-42 ${"x".repeat(200)}`;
+      expect((await push([one(`${long}\n\nThe body.`)])).writes).toEqual([
+        { target: { kind: "task", id: 42 }, upsert: { [FIELD.commits]: [commit(FIX, `a1a2a3a ${long.slice(0, 99)}…`)] } },
+      ]);
+    });
+
+    it("makes at most a hundred changes for one push, the tasks first named first", async () => {
+      const many = Array.from({ length: 150 }, (_, index) => `acme-${index + 1}`).join(" ");
+      expect(named(await push([one(many)]))).toEqual(Array.from({ length: 100 }, (_, index) => index + 1));
+    });
   });
 
   it("links an opened pull request to the tasks its branch, title and description name, and refreshes every task holding it", async () => {

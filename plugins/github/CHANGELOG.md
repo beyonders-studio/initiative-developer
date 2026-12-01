@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- A commit whose message names a task links to it when it is pushed, in the
+  task's new *Commits* field beside its branches and pull requests. Each shows
+  the commit's short SHA and the first line of its message. An existing GitHub
+  App subscribes to the *Push* event by hand; see the README.
+
 ### Fixed
 
 - An organization that already has the GitHub App can be connected, so

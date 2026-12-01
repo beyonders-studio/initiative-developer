@@ -92,7 +92,7 @@ const INSTALLATION_TOKEN_BODY = `{"permissions": $merge([
 ])}`;
 
 /** The webhook events the GitHub App registration subscribes to. */
-const WEBHOOK_EVENTS = ["issues", "pull_request", "release", "create", "delete", "pull_request_review", "check_suite"];
+const WEBHOOK_EVENTS = ["issues", "pull_request", "release", "create", "delete", "pull_request_review", "check_suite", "push"];
 
 /** GitHub's user authorization for the GitHub App, which both connections run. */
 const GITHUB_OAUTH: ConnectionFlow = {

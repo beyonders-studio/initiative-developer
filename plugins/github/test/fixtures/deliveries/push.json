@@ -1,0 +1,83 @@
+{
+  "ref": "refs/heads/feature/acme-42-fix",
+  "before": "6113728f27ae82c7b1a177c8d03f9e96e0adf246",
+  "after": "c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+  "created": false,
+  "deleted": false,
+  "forced": false,
+  "base_ref": null,
+  "compare": "https://github.com/acme/widgets/compare/6113728f27ae...c3c4d5e6f7a8",
+  "commits": [
+    {
+      "id": "a1a2a3a4a5a6a7a8a9a0b1b2b3b4b5b6b7b8b9b0",
+      "tree_id": "f1f2f3f4f5f6f7f8f9f0e1e2e3e4e5e6e7e8e9e0",
+      "distinct": true,
+      "message": "Fix the build for acme-42\n\nAlso old-7, not xacme-44.",
+      "timestamp": "2026-10-01T12:00:00+00:00",
+      "url": "https://github.com/acme/widgets/commit/a1a2a3a4a5a6a7a8a9a0b1b2b3b4b5b6b7b8b9b0",
+      "author": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "committer": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "added": [],
+      "removed": [],
+      "modified": ["src/build.ts"]
+    },
+    {
+      "id": "b1b2b3b4b5b6b7b8b9b0c1c2c3c4c5c6c7c8c9c0",
+      "tree_id": "e1e2e3e4e5e6e7e8e9e0d1d2d3d4d5d6d7d8d9d0",
+      "distinct": true,
+      "message": "Tidy the build script",
+      "timestamp": "2026-10-01T12:05:00+00:00",
+      "url": "https://github.com/acme/widgets/commit/b1b2b3b4b5b6b7b8b9b0c1c2c3c4c5c6c7c8c9c0",
+      "author": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "committer": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "added": [],
+      "removed": [],
+      "modified": ["scripts/build.sh"]
+    },
+    {
+      "id": "c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+      "tree_id": "d1d2d3d4d5d6d7d8d9d0c1c2c3c4c5c6c7c8c9c0",
+      "distinct": true,
+      "message": "Test the fix (ACME-42)\r\n",
+      "timestamp": "2026-10-01T12:10:00+00:00",
+      "url": "https://github.com/acme/widgets/commit/c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+      "author": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "committer": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+      "added": ["test/build.test.ts"],
+      "removed": [],
+      "modified": []
+    }
+  ],
+  "head_commit": {
+    "id": "c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+    "tree_id": "d1d2d3d4d5d6d7d8d9d0c1c2c3c4c5c6c7c8c9c0",
+    "distinct": true,
+    "message": "Test the fix (ACME-42)\r\n",
+    "timestamp": "2026-10-01T12:10:00+00:00",
+    "url": "https://github.com/acme/widgets/commit/c3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+    "author": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+    "committer": { "name": "Bob", "email": "bob@example.com", "username": "bob" },
+    "added": ["test/build.test.ts"],
+    "removed": [],
+    "modified": []
+  },
+  "installation": {
+    "id": 42
+  },
+  "repository": {
+    "id": 1001,
+    "name": "widgets",
+    "full_name": "acme/widgets",
+    "owner": {
+      "login": "acme"
+    },
+    "html_url": "https://github.com/acme/widgets"
+  },
+  "pusher": {
+    "name": "bob",
+    "email": "bob@example.com"
+  },
+  "sender": {
+    "login": "bob"
+  }
+}

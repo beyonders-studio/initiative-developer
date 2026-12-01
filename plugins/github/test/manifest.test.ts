@@ -351,7 +351,7 @@ describe("manifest", () => {
           members: "read",
           metadata: "read",
         },
-        default_events: ["issues", "pull_request", "release", "create", "delete", "pull_request_review", "check_suite"],
+        default_events: ["issues", "pull_request", "release", "create", "delete", "pull_request_review", "check_suite", "push"],
       },
       values: {
         client_id: "client_id",

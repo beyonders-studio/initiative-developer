@@ -2,8 +2,8 @@
 
 Brings a GitHub organization's issues, pull requests and Dependabot alerts into
 an [Initiative](https://github.com/beyonders-studio/initiative) community, as dashboard
-tiles and as steps an automation can call, and links tasks to the branches and
-pull requests that name them.
+tiles and as steps an automation can call, and links tasks to the branches,
+commits and pull requests that name them.
 
 It runs inside Initiative: the plug-in is a manifest that says which GitHub calls
 each endpoint makes and how to read the answers, and Initiative makes them.
@@ -18,7 +18,7 @@ There is no service to run beside it.
 | **Six announcements** | An issue was opened · an issue was closed · a review was requested · a release was published · a pre-release was published · a tag was pushed |
 | **Seven widgets** | Open issues · pull requests waiting on your review · your review requests · your pull requests · linked pull requests · Dependabot alerts by severity · a fortnight of opened against closed |
 | **A dashboard** | *GitHub overview*, arranging four of the widgets. Point each tile at a repository where you place it. |
-| **Task links** | A task's pull requests, with each one's status, review and checks, and its branches; a *GitHub* section for tasks with **Start a branch**, **Link a pull request** and **Unlink**. See [Linking tasks](#linking-tasks). |
+| **Task links** | A task's pull requests, with each one's status, review and checks, its branches and its commits; a *GitHub* section for tasks with **Start a branch**, **Link a pull request** and **Unlink**. See [Linking tasks](#linking-tasks). |
 
 Every endpoint, widget and connection, and everything it adds to tasks, is
 named in English, German, Spanish and French.
@@ -106,7 +106,7 @@ address:
 | Webhook secret | a long random value |
 | Repository permissions | Issues: read and write · Pull requests: read and write · Contents: read and write · Checks: read · Commit statuses: read · Dependabot alerts: read · Metadata: read |
 | Organization permissions | Members: read · Projects: read and write |
-| Events | Issues · Pull request · Release · Create · Delete · Pull request review · Check suite |
+| Events | Issues · Pull request · Release · Create · Delete · Pull request review · Check suite · Push |
 
 Then generate a private key and a client secret on the GitHub App's page, and enter
 the GitHub App's client ID, client secret, slug (the name in its address,
@@ -157,6 +157,10 @@ task's number: `acme-42`.
   is pushed: `acme-42-fix-sign-in`, or `feature/ACME-42`. **Start a branch**,
   on the task, asks for a repository and a base branch and creates the branch
   in GitHub as the member, named after the task (`acme-42-fix-sign-in`).
+- **A commit** whose message holds a task's reference links to the task when
+  it is first pushed, showing its short SHA and the first line of its message.
+  A commit GitHub has seen pushed before, such as a branch's commits when the
+  branch merges, is left as it was, so a commit unlinked by hand stays unlinked.
 - **A pull request** links when its branch, title or description holds the
   reference: when it opens, and on each push, merge or reopen after, so work
   begun before the plug-in links on its next change. An edit links what it
@@ -186,14 +190,22 @@ A reference is a word of its own, in any case: `acme-42` is in
 task 420.
 
 The links show where a project's managers place the plug-in's *GitHub* section
-or its two fields, *Pull requests* and *Branches*, on its tasks. The section
-says the task's reference, lists both, and holds Start a branch and Link a pull
-request; its "?" opens the plug-in's help. Link a pull request reads GitHub as
-the organization's installation; Start a branch needs the member's own GitHub
-account.
+or its three fields, *Pull requests*, *Branches* and *Commits*, on its tasks.
+The section says the task's reference, lists all three, and holds Start a
+branch and Link a pull request; its "?" opens the plug-in's help. Link a pull
+request reads GitHub as the organization's installation; Start a branch needs
+the member's own GitHub account.
 
 A prefix is unique on one server. If another Initiative server registers its own
 GitHub App on the same organization, each links references by its own prefixes.
+
+## Upgrading to commit links
+
+In the GitHub App's settings on GitHub, under *Permissions & events*, subscribe
+to the *Push* event. A GitHub App made with **Create the GitHub App** needs this
+too: it keeps the events it was created with. Push needs the Contents
+permission, which the GitHub App already has. Commits pushed before then do not
+link.
 
 ## Upgrading to task linking
 

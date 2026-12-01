@@ -1,10 +1,11 @@
 /**
- * Linking GitHub's branches and pull requests to tasks. A task's reference is
- * the install's prefix and the task's number, such as `acme-42`, and a branch
- * or pull request that names it links to the task. Initiative keeps the links
- * on the task as two of the plug-in's fields, lists of links whose elements
- * are found by their ref (`pr:<owner>/<repository>#<number>` and
- * `branch:<owner>/<repository>:<name>`, the repository in lowercase), and
+ * Linking GitHub's branches, commits and pull requests to tasks. A task's
+ * reference is the install's prefix and the task's number, such as `acme-42`,
+ * and a branch, commit or pull request that names it links to the task.
+ * Initiative keeps the links on the task as three of the plug-in's fields,
+ * lists of links whose elements are found by their ref
+ * (`pr:<owner>/<repository>#<number>`, `branch:<owner>/<repository>:<name>`
+ * and `commit:<owner>/<repository>@<sha>`, the repository in lowercase), and
  * keeps them current from GitHub's deliveries, a schedule, and the task's own
  * actions.
  *
@@ -57,6 +58,12 @@ const pullRef = (repository: Expression, number: Expression): Expression => `"pr
 
 /** A branch's link's ref, from its repository's full name and its own. */
 const branchRef = (repository: Expression, name: Expression): Expression => `"branch:" & $lowercase(${repository}) & ":" & ${name}`;
+
+/** A commit's link's ref, from its repository's full name and its SHA. */
+const commitRef = (repository: Expression, sha: Expression): Expression => `"commit:" & $lowercase(${repository}) & "@" & ${sha}`;
+
+/** How much of a commit message's first line its link shows, which keeps a link small. */
+const SUBJECT = 100;
 
 /** Every task on which the install holds `$ref` under `key`. */
 const holders = (key: string): Expression => `{"holding": {"key": ${quote(key)}, "value": $ref}}`;
@@ -159,6 +166,35 @@ export const LINK_EVENTS = [
     write: branchWrite(
       `[{"target": ${holders(FIELD.branches)}, "upsert": {${quote(FIELD.branches)}: [{"ref": $ref, "state": {"status": "deleted"}}]}}]`
     ),
+  },
+  // A commit links to each task its message names when it is first pushed.
+  // GitHub marks a commit already pushed, such as a branch's commits when it
+  // merges, as not distinct, and those are left alone, so a commit unlinked by
+  // hand stays unlinked. A task takes every commit of the push that names it in
+  // one change, so a long push makes one change for each task it names, the
+  // first named first.
+  {
+    when: delivery("push"),
+    write: `(
+      ${TASKS};
+      $repository := payload.repository.full_name;
+      $type($repository) = "string" ? (
+        $named := payload.commits[distinct != false and $type(id) = "string" and $type(message) = "string" and $type(url) = "string"].(
+          $subject := $trim($split(message, "\\n")[0]);
+          $link := {
+            "ref": ${commitRef("$repository", "id")},
+            "url": url,
+            "text": $trim($substring(id, 0, 7) & " " & ($length($subject) > ${SUBJECT} ? $substring($subject, 0, ${SUBJECT - 1}) & "…" : $subject))
+          };
+          $tasks(message).{"task": "t" & $, "link": $link}
+        );
+        $byTask := $named{task: [link]};
+        [$filter($keys($byTask), function($task, $i) { $i < ${CAPS.writeTargets} }).{
+          "target": {"kind": "task", "id": $number($substring($, 1))},
+          "upsert": {${quote(FIELD.commits)}: $lookup($byTask, $)}
+        }]
+      )
+    )`,
   },
   // Work that names a task links to it as it moves: when it opens, is pushed
   // to, merges or reopens. A pull request opened before the plug-in links on
@@ -309,6 +345,19 @@ export const FIELDS = {
     },
     actions: [ACTION.unlink],
   },
+  [FIELD.commits]: {
+    name: text("Commits", "Commits", "Commits", "Commits"),
+    kind: "link",
+    list: true,
+    on: ["task"],
+    description: text(
+      "The commits whose message names this task.",
+      "Die Commits, deren Nachricht diese Aufgabe nennt.",
+      "Los commits cuyo mensaje nombra esta tarea.",
+      "Les commits dont le message nomme cette tâche."
+    ),
+    actions: [ACTION.unlink],
+  },
 } satisfies Record<string, Omit<Field, "key">>;
 
 export const SETTINGS = {
@@ -316,10 +365,10 @@ export const SETTINGS = {
     type: "string",
     label: text("Task reference prefix", "Präfix der Aufgabenreferenzen", "Prefijo de referencia de tareas", "Préfixe des références de tâches"),
     description: text(
-      "A branch or pull request that names a task as this prefix and its number, such as acme-42, links to it.",
-      "Branches und Pull Requests, die eine Aufgabe mit diesem Präfix und ihrer Nummer nennen (etwa acme-42), werden verknüpft.",
-      "Una rama o pull request que nombra una tarea con este prefijo y su número, como acme-42, se vincula a ella.",
-      "Une branche ou pull request qui nomme une tâche par ce préfixe et son numéro, comme acme-42, y est liée."
+      "A branch, commit or pull request that names a task as this prefix and its number, such as acme-42, links to it.",
+      "Branches, Commits und Pull Requests mit diesem Präfix und einer Aufgabennummer, etwa acme-42, werden verknüpft.",
+      "Las ramas, commits y pull requests que nombran una tarea con este prefijo y su número, como acme-42, se vinculan a ella.",
+      "Les branches, commits et pull requests qui nomment une tâche par ce préfixe et son numéro, comme acme-42, y sont liés."
     ),
     unique: true,
     assigned: "community_name",
@@ -334,10 +383,10 @@ export const PARTS = {
     name: text("GitHub", "GitHub", "GitHub", "GitHub"),
     on: ["task"],
     description: text(
-      "The task's branches and pull requests, and how to link more.",
-      "Die Branches und Pull Requests der Aufgabe, und wie man weitere verknüpft.",
-      "Las ramas y pull requests de la tarea, y cómo vincular más.",
-      "Les branches et pull requests de la tâche, et comment en lier d'autres."
+      "The task's branches, commits and pull requests, and how to link more.",
+      "Die Branches, Commits und Pull Requests der Aufgabe, und wie man weitere verknüpft.",
+      "Las ramas, commits y pull requests de la tarea, y cómo vincular más.",
+      "Les branches, commits et pull requests de la tâche, et comment en lier d'autres."
     ),
     tree: {
       type: "section",
@@ -359,16 +408,17 @@ export const PARTS = {
           type: "text",
           props: {
             text: text(
-              `Or put ${REFERENCE} in a pull request's title or description.`,
-              `Oder schreib ${REFERENCE} in den Titel oder die Beschreibung eines Pull Requests.`,
-              `O pon ${REFERENCE} en el título o la descripción de una pull request.`,
-              `Ou mettez ${REFERENCE} dans le titre ou la description d'une pull request.`
+              `Or put ${REFERENCE} in a commit message, or in a pull request's title or description.`,
+              `Oder schreib ${REFERENCE} in eine Commit-Nachricht oder Titel oder Beschreibung eines Pull Requests.`,
+              `O pon ${REFERENCE} en el mensaje de un commit, o en el título o la descripción de una pull request.`,
+              `Ou mettez ${REFERENCE} dans un message de commit, ou le titre ou la description d'une pull request.`
             ),
             tone: "muted",
           },
         },
         { type: "field", props: { field: FIELD.pullRequests } },
         { type: "field", props: { field: FIELD.branches } },
+        { type: "field", props: { field: FIELD.commits } },
         {
           type: "stack",
           props: { direction: "row", gap: "small", wrap: true },
@@ -409,15 +459,17 @@ export const ACTIONS = {
       ]}}
     )`,
   },
-  // Offered on each link. GitHub still naming the task links it again on the
-  // pull request's next push, merge or reopen.
+  // Offered on each link. GitHub still naming the task links a pull request
+  // again on its next push, merge or reopen.
   [ACTION.unlink]: {
     name: text("Unlink", "Verknüpfung lösen", "Desvincular", "Délier"),
     on: ["task"],
     write: `$type(element) = "string" ? (
       $substring(element, 0, 3) = "pr:"
         ? {"remove": {${quote(FIELD.pullRequests)}: [element]}}
-        : {"remove": {${quote(FIELD.branches)}: [element]}}
+        : $substring(element, 0, 7) = "commit:"
+          ? {"remove": {${quote(FIELD.commits)}: [element]}}
+          : {"remove": {${quote(FIELD.branches)}: [element]}}
     )`,
   },
 } satisfies Record<string, Omit<Action, "id">>;
@@ -429,6 +481,7 @@ export const HELP = text(
     "**Linking work to tasks.** Every task has a reference: this community's prefix and the task's number, such as `acme-42`. A task's GitHub section shows its own.",
     "",
     "- A **branch** whose name holds the reference links to the task when it is pushed. **Start a branch** creates one in GitHub for you, as you.",
+    "- A **commit** whose message holds the reference links to the task when it is first pushed.",
     "- A **pull request** links when its branch, title or description holds the reference, and stays linked when it is renamed. **Link a pull request** adds one by hand.",
     "- **Unlink** takes a link off the task. While GitHub still names the task, the link comes back on the pull request's next push, merge or reopen: remove the reference in GitHub to unlink it for good.",
     "- A branch deleted in GitHub shows as deleted.",
@@ -441,6 +494,7 @@ export const HELP = text(
     "**Arbeit mit Aufgaben verknüpfen.** Jede Aufgabe hat eine Referenz: das Präfix dieser Community und die Nummer der Aufgabe, etwa `acme-42`. Der GitHub-Bereich einer Aufgabe zeigt ihre.",
     "",
     "- Ein **Branch**, dessen Name die Referenz enthält, wird beim Pushen mit der Aufgabe verknüpft. **Branch anlegen** legt ihn für dich in GitHub an, als du.",
+    "- Ein **Commit**, dessen Nachricht die Referenz enthält, wird beim ersten Pushen mit der Aufgabe verknüpft.",
     "- Ein **Pull Request** wird verknüpft, wenn sein Branch, sein Titel oder seine Beschreibung die Referenz enthält, und bleibt es, wenn er umbenannt wird. **Pull Request verknüpfen** fügt einen von Hand hinzu.",
     "- **Verknüpfung lösen** nimmt eine Verknüpfung von der Aufgabe. Solange GitHub die Aufgabe noch nennt, kommt sie beim nächsten Push, Merge oder Wiedereröffnen des Pull Requests zurück: Entferne die Referenz in GitHub, um sie dauerhaft zu lösen.",
     "- Ein in GitHub gelöschter Branch wird als gelöscht angezeigt.",
@@ -453,6 +507,7 @@ export const HELP = text(
     "**Vincular el trabajo con las tareas.** Cada tarea tiene una referencia: el prefijo de esta comunidad y el número de la tarea, como `acme-42`. La sección de GitHub de una tarea muestra la suya.",
     "",
     "- Una **rama** cuyo nombre contiene la referencia se vincula con la tarea al subirla. **Crear una rama** la crea en GitHub por ti, como tú.",
+    "- Un **commit** cuyo mensaje contiene la referencia se vincula con la tarea la primera vez que se sube.",
     "- Una **pull request** se vincula cuando su rama, su título o su descripción contienen la referencia, y sigue vinculada si cambia de nombre. **Vincular una pull request** añade una a mano.",
     "- **Desvincular** quita un vínculo de la tarea. Mientras GitHub siga nombrando la tarea, el vínculo vuelve con el siguiente push, fusión o reapertura de la pull request: quita la referencia en GitHub para desvincularla del todo.",
     "- Una rama eliminada en GitHub aparece como eliminada.",
@@ -465,6 +520,7 @@ export const HELP = text(
     "**Lier le travail aux tâches.** Chaque tâche a une référence : le préfixe de cette communauté et le numéro de la tâche, comme `acme-42`. La section GitHub d'une tâche affiche la sienne.",
     "",
     "- Une **branche** dont le nom contient la référence est liée à la tâche quand elle est poussée. **Créer une branche** la crée dans GitHub pour vous, en votre nom.",
+    "- Un **commit** dont le message contient la référence est lié à la tâche la première fois qu'il est poussé.",
     "- Une **pull request** est liée quand sa branche, son titre ou sa description contient la référence, et le reste si elle est renommée. **Lier une pull request** en ajoute une à la main.",
     "- **Délier** retire un lien de la tâche. Tant que GitHub nomme encore la tâche, le lien revient au prochain push, à la fusion ou à la réouverture de la pull request : retirez la référence dans GitHub pour la délier pour de bon.",
     "- Une branche supprimée dans GitHub apparaît comme supprimée.",
