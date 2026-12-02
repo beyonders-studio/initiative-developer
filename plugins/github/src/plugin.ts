@@ -123,9 +123,10 @@ export default definePlugin({
   publicId: PUBLIC_ID,
   uid: LISTING_UID,
   name: "GitHub",
-  // The oldest plug-in API contract this runs on: the SDK release it is built
-  // against. A deployment serving another major, or an older minor, refuses it.
-  minPluginApi: "11.0",
+  // The oldest plug-in API contract this runs on: the newest any of it needs.
+  // Answering a connection with accounts to pick from is 11.3's. A deployment
+  // serving another major, or an older minor, refuses it.
+  minPluginApi: "11.3",
   hosts: ["api.github.com"],
   // The plug-in keeps its links on tasks, which Initiative allows on the
   // tasks the install can read.
