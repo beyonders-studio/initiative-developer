@@ -9,7 +9,7 @@
     "widgets"
   ],
   "default_name": "GitHub",
-  "min_plugin_api": "11.0",
+  "min_plugin_api": "11.3",
   "hosts": [
     "api.github.com"
   ],
