@@ -23,6 +23,6 @@
     "vitest": "^5.0.1"
   },
   "dependencies": {
-    "initiative-plugin-sdk": "github:beyonders-studio/initiative-plugin-sdk#f4362b5aec36153c1762466dd3ca2ff77a91b7f4"
+    "initiative-plugin-sdk": "11.4.1"
   }
 }
