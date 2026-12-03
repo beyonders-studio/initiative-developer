@@ -30,10 +30,10 @@
   ],
   "versions": [
     {
-      "version": "9.0.0",
-      "definition": "9.0.0/manifest.json",
+      "version": "9.1.0",
+      "definition": "9.1.0/manifest.json",
       "min_app_version": "0.75.0",
-      "release_notes": "An operator's GitHub App values are checked with GitHub when saved, and an organization's owner can connect it again: the GitHub App now asks for Members read, which each organization owner accepts in GitHub. Built on initiative-plugin-sdk 11.1. Needs an Initiative serving plug-in API 11.0 (Initiative 0.80.0); an older one refuses to install it."
+      "release_notes": "A commit whose message names a task links to it when it is pushed, in the task's new Commits field. An organization that already has the GitHub App can be connected by several communities: connecting signs you in to GitHub first and connects the installation you control. An existing GitHub App subscribes to the Push event by hand. Built on initiative-plugin-sdk 11.4. Needs an Initiative serving plug-in API 11.3 (Initiative 0.81.0); an older one refuses to install it."
     }
   ],
   "registration": {
