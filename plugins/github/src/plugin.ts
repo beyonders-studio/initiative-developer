@@ -683,11 +683,11 @@ export default definePlugin({
         alt: "A task with its GitHub section: two linked pull requests, one open and one merged, each approved and passing its checks, and the task's branch.",
       },
     ],
-    version: "9.0.0",
+    version: "9.1.0",
     // The oldest Initiative that runs a plug-in's calls to GitHub itself, and an
     // after_connect in steps; an older one refuses this manifest.
     minAppVersion: "0.75.0",
     releaseNotes:
-      "An operator's GitHub App values are checked with GitHub when saved, and an organization's owner can connect it again: the GitHub App now asks for Members read, which each organization owner accepts in GitHub. Built on initiative-plugin-sdk 11.1. Needs an Initiative serving plug-in API 11.0 (Initiative 0.80.0); an older one refuses to install it.",
+      "A commit whose message names a task links to it when it is pushed, in the task's new Commits field. An organization that already has the GitHub App can be connected by several communities: connecting signs you in to GitHub first and connects the installation you control. An existing GitHub App subscribes to the Push event by hand. Built on initiative-plugin-sdk 11.4. Needs an Initiative serving plug-in API 11.3 (Initiative 0.81.0); an older one refuses to install it.",
   },
 });

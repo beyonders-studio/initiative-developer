@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [9.1.0]
+
+Built for Initiative 0.81.0. Commits link to the tasks they name, and an
+organization that already has the GitHub App can be connected by several
+communities.
+
 ### Added
 
 - A commit whose message names a task links to it when it is pushed, in the
@@ -9,12 +15,21 @@
   the commit's short SHA and the first line of its message. An existing GitHub
   App subscribes to the *Push* event by hand; see the README.
 
+### Changed
+
+- Built on initiative-plugin-sdk 11.4.1, and needs plug-in API 11.3 (Initiative 0.81.0).
+
 ### Fixed
 
 - An organization that already has the GitHub App can be connected, so
   several communities can connect the same one. Connecting signs you in to
   GitHub first and connects the installation you control. Several are listed
   to pick from, and GitHub's install page opens only when you control none.
+
+### Upgrading
+
+- In the GitHub App's settings, under *Permissions & events*, subscribe to the
+  *Push* event. Commits pushed before then do not link.
 
 ## [9.0.0]
 
