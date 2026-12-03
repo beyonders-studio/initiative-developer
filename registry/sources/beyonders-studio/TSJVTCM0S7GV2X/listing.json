@@ -14,13 +14,13 @@
   "images": [
     {
       "path": "assets/counters-groups.png",
-      "sha256": "2589f5a31fa0b7609495a67dbb38a54134dc98d4654aef1e90ce69e781ff543c",
+      "sha256": "64cf3b5d73769fd4b3323b26da39abc4eb03f83582d7b77a96dd9d1b4a49edae",
       "alt": "An initiative's Counters tab with two counter groups as cards, each previewing its counters in their colors: hit points as progress bars, tallies as numbers and a long rest as a segmented clock."
     },
     {
       "path": "assets/counters-group.png",
-      "sha256": "7d2818058e3996a8a8da65919263ddd457db8e9608ce24bc1c27abf0a0737896",
-      "alt": "A counter group's counters as a grid of colored cards, each with its name, its count and minus and plus buttons, drawn as a progress bar, a number or a segmented clock."
+      "sha256": "a6a3abaadf1a2308a88d1ec9c63020d11a17ad384ddd6ee913f2fd0517a3ca84",
+      "alt": "A counter group's counters one under another in their colors, each with its name over its count between large minus and plus buttons, drawn as a progress bar, a number or a segmented clock."
     },
     {
       "path": "assets/counters-full-screen.png",
@@ -30,10 +30,10 @@
   ],
   "versions": [
     {
-      "version": "1.1.0",
-      "definition": "1.1.0/manifest.json",
+      "version": "1.2.0",
+      "definition": "1.2.0/manifest.json",
       "min_app_version": "0.80.0",
-      "release_notes": "Brings the Counter board: one counter as the headline, its progress toward the goal, and the rest of its group charted alongside. Needs an Initiative serving plug-in API 11.2."
+      "release_notes": "Counters look as they did when they were built in: a group's counters one under another, or as a grid, each in its color with its name over its count. Needs an Initiative serving plug-in API 11.3."
     }
   ],
   "registration": {
