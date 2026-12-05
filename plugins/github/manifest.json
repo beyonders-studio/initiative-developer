@@ -3860,6 +3860,375 @@
       "map": "(\n  $search := response.body.data.search;\n  (\n    $rows := $search.nodes[$type($) = \"object\"];\n    {\n      \"numbers\": [$rows.(number ? number : 0)],\n      \"titles\": [$rows.(title ? title : \"\")],\n      \"urls\": [$rows.(url ? url : \"\")],\n      \"states\": [$rows.(state ? $lowercase(state) : \"\")],\n      \"created_at\": [$rows.(createdAt ? createdAt : \"\")],\n      \"updated_at\": [$rows.(updatedAt ? updatedAt : \"\")],\n      \"closed_at\": [$rows.(closedAt ? closedAt : \"\")],\n      \"count\": $count($rows),\n      \"total\": $search.issueCount\n    }\n  )\n)"
     },
     {
+      "id": "plugin.beyonders-studio.github.list-releases",
+      "direction": "read",
+      "label": {
+        "en": "Releases",
+        "de": "Releases",
+        "es": "Versiones",
+        "fr": "Versions"
+      },
+      "description": {
+        "en": "A repository's published releases, newest first, with whether each is a pre-release.",
+        "de": "Die veröffentlichten Releases eines Repositories, die neuesten zuerst, mit der Angabe, ob jedes ein Pre-Release ist.",
+        "es": "Las versiones publicadas de un repositorio, las más recientes primero, indicando si cada una es preliminar.",
+        "fr": "Les versions publiées d'un dépôt, les plus récentes d'abord, en indiquant si chacune est une préversion."
+      },
+      "group": "releases",
+      "public": true,
+      "actors": [
+        "installation",
+        "member"
+      ],
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      },
+      "cache_ttl_seconds": 300,
+      "params": [
+        {
+          "key": "repo",
+          "type": "string",
+          "label": {
+            "en": "Repository",
+            "de": "Repository",
+            "es": "Repositorio",
+            "fr": "Dépôt"
+          },
+          "options_from": {
+            "endpoint": "plugin.beyonders-studio.github.list-repositories",
+            "key": "names"
+          }
+        }
+      ],
+      "returns": [
+        {
+          "key": "tags",
+          "type": "string",
+          "label": {
+            "en": "Tag",
+            "de": "Tag",
+            "es": "Etiqueta",
+            "fr": "Étiquette"
+          },
+          "list": true
+        },
+        {
+          "key": "names",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "de": "Titel",
+            "es": "Título",
+            "fr": "Titre"
+          },
+          "list": true
+        },
+        {
+          "key": "published_at",
+          "type": "string",
+          "label": {
+            "en": "Published",
+            "de": "Veröffentlicht",
+            "es": "Publicada",
+            "fr": "Publiée"
+          },
+          "list": true
+        },
+        {
+          "key": "prereleases",
+          "type": "bool",
+          "label": {
+            "en": "Pre-release",
+            "de": "Pre-Release",
+            "es": "Versión preliminar",
+            "fr": "Préversion"
+          },
+          "list": true
+        },
+        {
+          "key": "urls",
+          "type": "url",
+          "list": true
+        },
+        {
+          "key": "count",
+          "type": "int",
+          "label": {
+            "en": "How many",
+            "de": "Wie viele",
+            "es": "Cuántos",
+            "fr": "Combien"
+          }
+        },
+        {
+          "key": "total",
+          "type": "int",
+          "label": {
+            "en": "How many in all",
+            "de": "Wie viele insgesamt",
+            "es": "Cuántos en total",
+            "fr": "Combien en tout"
+          }
+        },
+        {
+          "key": "unavailable",
+          "type": "string",
+          "label": {
+            "en": "Why there is no answer",
+            "de": "Warum es keine Antwort gibt",
+            "es": "Por qué no hay respuesta",
+            "fr": "Pourquoi il n'y a pas de réponse"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "\"https://api.github.com\" & \"/repos/\" & connections.workspace.owner & \"/\" & (\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n) & \"/releases\"",
+        "headers": {
+          "Accept": "\"application/vnd.github+json\"",
+          "X-GitHub-Api-Version": "\"2022-11-28\"",
+          "User-Agent": "\"initiative-github\""
+        },
+        "connection": "workspace",
+        "query": {
+          "per_page": "\"100\""
+        }
+      },
+      "unavailable": [
+        "repository-required"
+      ],
+      "errors": [
+        {
+          "status": "2xx",
+          "when": "(\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n) = \"\"",
+          "code": "repository-required"
+        },
+        {
+          "status": "4xx",
+          "when": "(\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n) = \"\"",
+          "code": "repository-required"
+        },
+        {
+          "status": 403,
+          "when": "$exists(response.headers.\"retry-after\") or response.headers.\"x-ratelimit-remaining\" = \"0\"",
+          "code": "transient"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors[type = \"RATE_LIMITED\"]",
+          "code": "transient"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors[type in [\"FORBIDDEN\", \"INSUFFICIENT_SCOPES\"] and $not(\"statusCheckRollup\" in path)]",
+          "code": "not-authorized"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors and $not($exists(response.body.data) and $boolean(response.body.data))",
+          "code": "invalid"
+        }
+      ],
+      "map": "(\n    $releases := response.body[$type($) = \"object\" and draft != true and $type(tag_name) = \"string\"];\n    {\n      \"tags\": [$releases.tag_name],\n      \"names\": [$releases.($type(name) = \"string\" ? name : \"\")],\n      \"published_at\": [$releases.($type(published_at) = \"string\" ? published_at : \"\")],\n      \"prereleases\": [$releases.(prerelease = true)],\n      \"urls\": [$releases.($type(html_url) = \"string\" ? html_url : \"\")],\n      \"count\": $count($releases),\n      \"total\": response.headers.link and $contains(response.headers.link, 'rel=\"next\"') ? null : $count($releases)\n    }\n  )"
+    },
+    {
+      "id": "plugin.beyonders-studio.github.merged-work",
+      "direction": "read",
+      "label": {
+        "en": "Merged pull requests",
+        "de": "Gemergte Pull Requests",
+        "es": "Pull requests fusionadas",
+        "fr": "Pull requests fusionnées"
+      },
+      "description": {
+        "en": "A repository's pull requests merged in recent days, with the first full release each shipped in and the hours from merge to that release.",
+        "de": "Die in den letzten Tagen gemergten Pull Requests eines Repositories, mit dem ersten vollständigen Release, in dem jeder erschien, und den Stunden vom Merge bis zu diesem Release.",
+        "es": "Las pull requests de un repositorio fusionadas en los últimos días, con la primera versión completa en la que salió cada una y las horas desde la fusión hasta esa versión.",
+        "fr": "Les pull requests d'un dépôt fusionnées ces derniers jours, avec la première version complète dans laquelle chacune est sortie et les heures entre la fusion et cette version."
+      },
+      "group": "releases",
+      "public": true,
+      "actors": [
+        "installation",
+        "member"
+      ],
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      },
+      "cache_ttl_seconds": 300,
+      "params": [
+        {
+          "key": "repo",
+          "type": "string",
+          "label": {
+            "en": "Repository",
+            "de": "Repository",
+            "es": "Repositorio",
+            "fr": "Dépôt"
+          },
+          "options_from": {
+            "endpoint": "plugin.beyonders-studio.github.list-repositories",
+            "key": "names"
+          }
+        },
+        {
+          "key": "since_days",
+          "type": "int",
+          "label": {
+            "en": "Days back",
+            "de": "Tage zurück",
+            "es": "Días atrás",
+            "fr": "Jours en arrière"
+          }
+        }
+      ],
+      "returns": [
+        {
+          "key": "numbers",
+          "type": "int",
+          "list": true
+        },
+        {
+          "key": "titles",
+          "type": "string",
+          "list": true
+        },
+        {
+          "key": "urls",
+          "type": "url",
+          "list": true
+        },
+        {
+          "key": "merged_at",
+          "type": "string",
+          "label": {
+            "en": "Merged",
+            "de": "Gemergt",
+            "es": "Fusionada",
+            "fr": "Fusionnée"
+          },
+          "list": true
+        },
+        {
+          "key": "tags",
+          "type": "string",
+          "label": {
+            "en": "Release",
+            "de": "Release",
+            "es": "Versión",
+            "fr": "Version"
+          },
+          "list": true
+        },
+        {
+          "key": "released_at",
+          "type": "string",
+          "label": {
+            "en": "Released",
+            "de": "Erschienen",
+            "es": "Lanzada",
+            "fr": "Sortie"
+          },
+          "list": true
+        },
+        {
+          "key": "lead_hours",
+          "type": "int",
+          "label": {
+            "en": "Hours to release",
+            "de": "Stunden bis zum Release",
+            "es": "Horas hasta la versión",
+            "fr": "Heures jusqu'à la version"
+          },
+          "list": true
+        },
+        {
+          "key": "count",
+          "type": "int",
+          "label": {
+            "en": "How many",
+            "de": "Wie viele",
+            "es": "Cuántos",
+            "fr": "Combien"
+          }
+        },
+        {
+          "key": "total",
+          "type": "int",
+          "label": {
+            "en": "How many in all",
+            "de": "Wie viele insgesamt",
+            "es": "Cuántos en total",
+            "fr": "Combien en tout"
+          }
+        },
+        {
+          "key": "unavailable",
+          "type": "string",
+          "label": {
+            "en": "Why there is no answer",
+            "de": "Warum es keine Antwort gibt",
+            "es": "Por qué no hay respuesta",
+            "fr": "Pourquoi il n'y a pas de réponse"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "\"https://api.github.com/graphql\"",
+        "headers": {
+          "Accept": "\"application/vnd.github+json\"",
+          "X-GitHub-Api-Version": "\"2022-11-28\"",
+          "User-Agent": "\"initiative-github\""
+        },
+        "graphql": {
+          "query": "query Merged($owner: String!, $repo: String!, $merged: String!, $first: Int!) { repository(owner: $owner, name: $repo) { releases(first: $first, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { tagName publishedAt isPrerelease isDraft } } } search(query: $merged, type: ISSUE, first: $first) { issueCount nodes { ... on PullRequest { number title url mergedAt } } } }",
+          "variables": "{\n      \"owner\": connections.workspace.owner, \"repo\": (\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n),\n      \"merged\": $join([\n        \"repo:\" & connections.workspace.owner & \"/\" & (\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n),\n        \"is:pr is:merged\",\n        \"merged:>=\" & $fromMillis($millis() - (params.since_days > 0 ? params.since_days : 90) * 86400000, \"[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]+00:00\"),\n        \"sort:updated-desc\"\n      ], \" \"),\n      \"first\": 100\n    }"
+        },
+        "connection": "workspace"
+      },
+      "unavailable": [
+        "repository-required"
+      ],
+      "errors": [
+        {
+          "status": "2xx",
+          "when": "(\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n) = \"\"",
+          "code": "repository-required"
+        },
+        {
+          "status": "4xx",
+          "when": "(\n  $repo := params.repo;\n  $type($repo) = \"string\" and $length($repo) <= 100 and $contains($repo, /^[A-Za-z0-9._-]+$/) and $not($repo in [\".\", \"..\"])\n    ? $repo : \"\"\n) = \"\"",
+          "code": "repository-required"
+        },
+        {
+          "status": 403,
+          "when": "$exists(response.headers.\"retry-after\") or response.headers.\"x-ratelimit-remaining\" = \"0\"",
+          "code": "transient"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors[type = \"RATE_LIMITED\"]",
+          "code": "transient"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors[type in [\"FORBIDDEN\", \"INSUFFICIENT_SCOPES\"] and $not(\"statusCheckRollup\" in path)]",
+          "code": "not-authorized"
+        },
+        {
+          "status": "2xx",
+          "when": "response.body.errors and $not($exists(response.body.data) and $boolean(response.body.data))",
+          "code": "invalid"
+        }
+      ],
+      "map": "(\n    $repository := response.body.data.repository;\n    $search := response.body.data.search;\n    $full := $sort(\n      $repository.releases.nodes[isDraft = false and isPrerelease = false and $type(tagName) = \"string\" and $type(publishedAt) = \"string\"].{\n        \"tag\": tagName, \"published_at\": publishedAt, \"at\": $toMillis(publishedAt)\n      },\n      function($l, $r) { $l.at > $r.at }\n    );\n    $merged := $sort(\n      $search.nodes[$type(number) = \"number\" and $type(mergedAt) = \"string\"],\n      function($l, $r) { $toMillis($l.mergedAt) > $toMillis($r.mergedAt) }\n    );\n    $rows := $merged.(\n      $at := $toMillis(mergedAt);\n      $shipped := $full[at >= $at][0];\n      {\n        \"number\": number,\n        \"title\": $type(title) = \"string\" ? title : \"\",\n        \"url\": $type(url) = \"string\" ? url : \"\",\n        \"merged_at\": mergedAt,\n        \"tag\": $shipped ? $shipped.tag : \"\",\n        \"released_at\": $shipped ? $shipped.published_at : \"\",\n        \"lead_hours\": $shipped ? $floor(($shipped.at - $at) / 3600000)\n      }\n    );\n    $repository ? {\n      \"numbers\": [$rows.number],\n      \"titles\": [$rows.title],\n      \"urls\": [$rows.url],\n      \"merged_at\": [$rows.merged_at],\n      \"tags\": [$rows.tag],\n      \"released_at\": [$rows.released_at],\n      \"lead_hours\": [$rows.lead_hours],\n      \"count\": $count($rows),\n      \"total\": $search.issueCount\n    } : {\"unavailable\": \"not-found\"}\n  )"
+    },
+    {
       "id": "plugin.beyonders-studio.github.open-issue",
       "direction": "write",
       "label": {
@@ -5428,7 +5797,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.find-issues"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/open-issues.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const total = data.values.total;\n    return { v: 1, scene: { kind: \"metric\", value: typeof total === \"number\" ? total : data.rows.length, label: \"Open issues\" } };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/open-issues.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const total = data.values.total;\n    return { v: 1, scene: { kind: \"metric\", value: typeof total === \"number\" ? total : data.rows.length, label: \"Open issues\" } };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.find-issues": {
           "numbers": [
@@ -5466,7 +5835,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.review-queue"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/review-queue.ts\n  function render(data) {\n    return pullTable(data, \"Nothing is waiting on you\");\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/review-queue.ts\n  function render(data) {\n    return pullTable(data, \"Nothing is waiting on you\");\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.review-queue": {
           "numbers": [
@@ -5511,7 +5880,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.my-review-requests"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/my-review-requests.ts\n  function render(data) {\n    return pullTable(data, \"Nothing is waiting on your review\", true);\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/my-review-requests.ts\n  function render(data) {\n    return pullTable(data, \"Nothing is waiting on your review\", true);\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.my-review-requests": {
           "numbers": [
@@ -5555,7 +5924,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.my-pull-requests"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/my-pull-requests.ts\n  function render(data) {\n    return pullTable(data, \"You have no open pull requests\", true);\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/pull-table.ts\n  var repositoryOf = (url) => (url ?? \"\").split(\"/\").slice(3, 5).join(\"/\");\n  function pullTable(data, empty, repositories = false) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: empty } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          ...repositories ? [{ key: \"repository\", label: \"Repository\" }] : []\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          ...repositories ? { repository: repositoryOf(row.urls) } : {}\n        }))\n      }\n    };\n  }\n\n  // src/widgets/my-pull-requests.ts\n  function render(data) {\n    return pullTable(data, \"You have no open pull requests\", true);\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.my-pull-requests": {
           "numbers": [
@@ -5596,7 +5965,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.linked-work"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/linked-pull-requests.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: \"No open pull request names a task\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"task\", label: \"Task\" },\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          { key: \"repository\", label: \"Repository\" }\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          task: row.references || \"\",\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          repository: row.repositories || \"\"\n        }))\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/linked-pull-requests.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    if (!data.rows.length) return { v: 1, scene: { kind: \"empty\", message: \"No open pull request names a task\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"task\", label: \"Task\" },\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: \"Pull request\" },\n          { key: \"repository\", label: \"Repository\" }\n        ],\n        rows: data.rows.slice(0, 10).map((row) => ({\n          task: row.references || \"\",\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          repository: row.repositories || \"\"\n        }))\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.linked-work": {
           "tasks": [
@@ -5651,7 +6020,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.list-alerts"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/dependabot-alerts.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const counts = {};\n    for (const row of data.rows) {\n      if (row.severities) counts[row.severities] = (counts[row.severities] || 0) + 1;\n    }\n    const shown = [\"critical\", \"high\", \"medium\", \"low\"].filter((severity) => counts[severity]);\n    if (!shown.length) return { v: 1, scene: { kind: \"empty\", message: \"No open Dependabot alerts\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"series\",\n        mark: \"bar\",\n        series: [\n          {\n            name: \"Alerts\",\n            points: shown.map((severity) => ({ x: severity.charAt(0).toUpperCase() + severity.slice(1), y: counts[severity] }))\n          }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/dependabot-alerts.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const counts = {};\n    for (const row of data.rows) {\n      if (row.severities) counts[row.severities] = (counts[row.severities] || 0) + 1;\n    }\n    const shown = [\"critical\", \"high\", \"medium\", \"low\"].filter((severity) => counts[severity]);\n    if (!shown.length) return { v: 1, scene: { kind: \"empty\", message: \"No open Dependabot alerts\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"series\",\n        mark: \"bar\",\n        series: [\n          {\n            name: \"Alerts\",\n            points: shown.map((severity) => ({ x: severity.charAt(0).toUpperCase() + severity.slice(1), y: counts[severity] }))\n          }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.list-alerts": {
           "severities": [
@@ -5702,7 +6071,7 @@
       "endpoints": [
         "plugin.beyonders-studio.github.find-issues"
       ],
-      "module_source": "(() => {\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": \"Choose a repository for this tile\",\n    \"not-found\": \"That repository is not there, or not visible to the plug-in\",\n    \"not-authorized\": \"The organization has not granted the plug-in this\"\n  };\n  function missing(values) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: WHY[why] || \"There is nothing to show\" } };\n  }\n\n  // src/widgets/issue-throughput.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const days = {};\n    const bucket = (iso) => {\n      const day = String(iso).slice(0, 10);\n      if (!days[day]) days[day] = { opened: 0, closed: 0 };\n      return days[day];\n    };\n    for (const row of data.rows) {\n      if (row.created_at) bucket(row.created_at).opened += 1;\n      if (row.closed_at) bucket(row.closed_at).closed += 1;\n    }\n    const ordered = Object.keys(days).sort();\n    if (!ordered.length) return { v: 1, scene: { kind: \"empty\", message: \"Nothing opened or closed in this window\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"series\",\n        mark: \"line\",\n        series: [\n          { name: \"Opened\", points: ordered.map((day) => ({ x: day, y: days[day].opened })) },\n          { name: \"Closed\", points: ordered.map((day) => ({ x: day, y: days[day].closed })) }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/issue-throughput.ts\n  function render(data) {\n    const nothing = missing(data.values);\n    if (nothing) return nothing;\n    const days = {};\n    const bucket = (iso) => {\n      const day = String(iso).slice(0, 10);\n      if (!days[day]) days[day] = { opened: 0, closed: 0 };\n      return days[day];\n    };\n    for (const row of data.rows) {\n      if (row.created_at) bucket(row.created_at).opened += 1;\n      if (row.closed_at) bucket(row.closed_at).closed += 1;\n    }\n    const ordered = Object.keys(days).sort();\n    if (!ordered.length) return { v: 1, scene: { kind: \"empty\", message: \"Nothing opened or closed in this window\" } };\n    return {\n      v: 1,\n      scene: {\n        kind: \"series\",\n        mark: \"line\",\n        series: [\n          { name: \"Opened\", points: ordered.map((day) => ({ x: day, y: days[day].opened })) },\n          { name: \"Closed\", points: ordered.map((day) => ({ x: day, y: days[day].closed })) }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
       "sample_data": {
         "plugin.beyonders-studio.github.find-issues": {
           "created_at": [
@@ -5719,6 +6088,404 @@
           ],
           "count": 4,
           "total": 4
+        }
+      },
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      }
+    },
+    {
+      "id": "release-frequency",
+      "meta": {
+        "name": {
+          "en": "Release frequency",
+          "de": "Release-Häufigkeit",
+          "es": "Frecuencia de versiones",
+          "fr": "Fréquence des versions"
+        },
+        "description": {
+          "en": "Full releases a week over the last twelve weeks, and the average of the last four. Pre-releases do not count.",
+          "de": "Vollständige Releases pro Woche über die letzten zwölf Wochen und der Durchschnitt der letzten vier. Pre-Releases zählen nicht.",
+          "es": "Versiones completas por semana en las últimas doce semanas, y la media de las últimas cuatro. Las versiones preliminares no cuentan.",
+          "fr": "Versions complètes par semaine sur les douze dernières semaines, et la moyenne des quatre dernières. Les préversions ne comptent pas."
+        }
+      },
+      "endpoints": [
+        "plugin.beyonders-studio.github.list-releases"
+      ],
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/weeks.ts\n  var DAY = 864e5;\n  var WEEK = 7 * DAY;\n  function weekOf(time) {\n    const day = new Date(time);\n    const monday = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() - (day.getUTCDay() + 6) % 7);\n    return new Date(monday).toISOString().slice(0, 10);\n  }\n\n  // src/widgets/release-frequency.ts\n  function render(data, _config, context) {\n    const nothing = missing(data.values, context.locale);\n    if (nothing) return nothing;\n    const now = Date.now();\n    const weeks = {};\n    for (let back = 11; back >= 0; back -= 1) weeks[weekOf(now - back * WEEK)] = 0;\n    let recent = 0;\n    for (const row of data.rows) {\n      const published = Date.parse(row.published_at ?? \"\");\n      if (row.prereleases || Number.isNaN(published)) continue;\n      const week = weekOf(published);\n      if (week in weeks) weeks[week] += 1;\n      if (published > now - 28 * DAY && published <= now) recent += 1;\n    }\n    if (!Object.values(weeks).some(Boolean)) {\n      return {\n        v: 1,\n        scene: {\n          kind: \"empty\",\n          message: say(context.locale, {\n            en: \"No full release in the last 12 weeks\",\n            de: \"Kein vollständiges Release in den letzten 12 Wochen\",\n            es: \"Ninguna versión completa en las últimas 12 semanas\",\n            fr: \"Aucune version complète ces 12 dernières semaines\"\n          })\n        }\n      };\n    }\n    return {\n      v: 1,\n      scene: {\n        kind: \"stack\",\n        direction: \"column\",\n        weights: [1, 2],\n        children: [\n          {\n            kind: \"metric\",\n            value: recent / 4,\n            label: say(context.locale, {\n              en: \"Releases a week\",\n              de: \"Releases pro Woche\",\n              es: \"Versiones por semana\",\n              fr: \"Versions par semaine\"\n            }),\n            caption: say(context.locale, {\n              en: \"Average of the last 4 weeks\",\n              de: \"Durchschnitt der letzten 4 Wochen\",\n              es: \"Media de las últimas 4 semanas\",\n              fr: \"Moyenne des 4 dernières semaines\"\n            })\n          },\n          {\n            kind: \"series\",\n            mark: \"bar\",\n            series: [\n              {\n                name: say(context.locale, { en: \"Releases\", de: \"Releases\", es: \"Versiones\", fr: \"Versions\" }),\n                points: Object.keys(weeks).map((week) => ({ x: week, y: weeks[week] }))\n              }\n            ]\n          }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "sample_data": {
+        "plugin.beyonders-studio.github.list-releases": {
+          "tags": [
+            "v1.9.1",
+            "v1.9.0",
+            "v2.0.0-rc.1",
+            "v1.8.2",
+            "v1.8.1",
+            "v1.8.0",
+            "v1.7.0",
+            "v1.6.1",
+            "v1.6.0",
+            "v1.5.0"
+          ],
+          "names": [
+            "v1.9.1",
+            "v1.9.0",
+            "v2.0.0-rc.1",
+            "v1.8.2",
+            "v1.8.1",
+            "v1.8.0",
+            "v1.7.0",
+            "v1.6.1",
+            "v1.6.0",
+            "v1.5.0"
+          ],
+          "published_at": [
+            "2026-07-30T14:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-22T09:00:00Z",
+            "2026-07-16T15:00:00Z",
+            "2026-07-14T11:00:00Z",
+            "2026-07-08T10:00:00Z",
+            "2026-06-24T10:00:00Z",
+            "2026-06-12T16:00:00Z",
+            "2026-06-10T10:00:00Z",
+            "2026-05-27T10:00:00Z"
+          ],
+          "prereleases": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "urls": [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          "count": 10,
+          "total": 10
+        }
+      },
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      }
+    },
+    {
+      "id": "lead-time",
+      "meta": {
+        "name": {
+          "en": "Lead time",
+          "de": "Durchlaufzeit",
+          "es": "Tiempo de entrega",
+          "fr": "Délai de livraison"
+        },
+        "description": {
+          "en": "The median time from a pull request's merge to the first full release after it, and its trend by release week.",
+          "de": "Die mittlere Zeit vom Merge eines Pull Requests bis zum ersten vollständigen Release danach, und ihr Verlauf nach Release-Woche.",
+          "es": "La mediana del tiempo desde que se fusiona una pull request hasta la primera versión completa posterior, y su evolución por semana de versión.",
+          "fr": "Le temps médian entre la fusion d'une pull request et la première version complète qui suit, et son évolution par semaine de version."
+        }
+      },
+      "endpoints": [
+        "plugin.beyonders-studio.github.merged-work"
+      ],
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/weeks.ts\n  var DAY = 864e5;\n  var WEEK = 7 * DAY;\n  function weekOf(time) {\n    const day = new Date(time);\n    const monday = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() - (day.getUTCDay() + 6) % 7);\n    return new Date(monday).toISOString().slice(0, 10);\n  }\n\n  // src/widgets/lead-time.ts\n  function median(values) {\n    const sorted = [...values].sort((a, b) => a - b);\n    const middle = Math.floor(sorted.length / 2);\n    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;\n  }\n  function render(data, _config, context) {\n    var _a;\n    const nothing = missing(data.values, context.locale);\n    if (nothing) return nothing;\n    const weeks = {};\n    const hours = [];\n    for (const row of data.rows) {\n      const released = Date.parse(row.released_at ?? \"\");\n      if (!row.tags || typeof row.lead_hours !== \"number\" || Number.isNaN(released)) continue;\n      hours.push(row.lead_hours);\n      (weeks[_a = weekOf(released)] ?? (weeks[_a] = [])).push(row.lead_hours);\n    }\n    if (!hours.length) {\n      return {\n        v: 1,\n        scene: {\n          kind: \"empty\",\n          message: say(context.locale, {\n            en: \"No merged pull request has shipped in a full release yet\",\n            de: \"Noch kein gemergter Pull Request ist in einem vollständigen Release erschienen\",\n            es: \"Ninguna pull request fusionada ha salido aún en una versión completa\",\n            fr: \"Aucune pull request fusionnée n'est encore sortie dans une version complète\"\n          })\n        }\n      };\n    }\n    const days = median(hours) > 48;\n    const shown = (value) => Math.round((days ? value / 24 : value) * 10) / 10;\n    const unit = days ? say(context.locale, { en: \"days\", de: \"Tage\", es: \"días\", fr: \"jours\" }) : say(context.locale, { en: \"hours\", de: \"Stunden\", es: \"horas\", fr: \"heures\" });\n    return {\n      v: 1,\n      scene: {\n        kind: \"stack\",\n        direction: \"column\",\n        weights: [1, 2],\n        children: [\n          {\n            kind: \"metric\",\n            value: shown(median(hours)),\n            label: days ? say(context.locale, {\n              en: \"Median days from merge to release\",\n              de: \"Median der Tage vom Merge bis zum Release\",\n              es: \"Mediana de días desde la fusión hasta la versión\",\n              fr: \"Médiane des jours entre la fusion et la version\"\n            }) : say(context.locale, {\n              en: \"Median hours from merge to release\",\n              de: \"Median der Stunden vom Merge bis zum Release\",\n              es: \"Mediana de horas desde la fusión hasta la versión\",\n              fr: \"Médiane des heures entre la fusion et la version\"\n            }),\n            caption: say(context.locale, {\n              en: `Over ${hours.length} shipped pull requests`,\n              de: `Über ${hours.length} erschienene Pull Requests`,\n              es: `Sobre ${hours.length} pull requests que ya salieron`,\n              fr: `Sur ${hours.length} pull requests sorties`\n            })\n          },\n          {\n            kind: \"series\",\n            mark: \"line\",\n            yLabel: unit,\n            series: [\n              {\n                name: say(context.locale, {\n                  en: \"Median by release week\",\n                  de: \"Median je Release-Woche\",\n                  es: \"Mediana por semana de versión\",\n                  fr: \"Médiane par semaine de version\"\n                }),\n                points: Object.keys(weeks).sort().map((week) => ({ x: week, y: shown(median(weeks[week])) }))\n              }\n            ]\n          }\n        ]\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "sample_data": {
+        "plugin.beyonders-studio.github.merged-work": {
+          "numbers": [
+            790,
+            793,
+            797,
+            799,
+            802,
+            804,
+            806,
+            808,
+            811
+          ],
+          "titles": [
+            "Cache the issue counts",
+            "Retry a webhook delivery",
+            "Fix sign-in on the mobile app",
+            "Drop the unused index",
+            "Draw the review load",
+            "Bump the parser",
+            "Show the release notes",
+            "Speed up the search",
+            "Name the default branch"
+          ],
+          "urls": [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          "merged_at": [
+            "2026-07-06T15:00:00Z",
+            "2026-07-07T11:00:00Z",
+            "2026-07-13T09:00:00Z",
+            "2026-07-15T16:00:00Z",
+            "2026-07-20T10:00:00Z",
+            "2026-07-23T14:00:00Z",
+            "2026-07-29T09:00:00Z",
+            "2026-07-31T10:00:00Z",
+            "2026-08-01T17:00:00Z"
+          ],
+          "tags": [
+            "v1.8.0",
+            "v1.8.0",
+            "v1.8.1",
+            "v1.8.2",
+            "v1.9.0",
+            "v1.9.0",
+            "v1.9.1",
+            "",
+            ""
+          ],
+          "released_at": [
+            "2026-07-08T10:00:00Z",
+            "2026-07-08T10:00:00Z",
+            "2026-07-14T11:00:00Z",
+            "2026-07-16T15:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-30T14:00:00Z",
+            "",
+            ""
+          ],
+          "lead_hours": [
+            43,
+            23,
+            26,
+            23,
+            168,
+            92,
+            29
+          ],
+          "count": 9,
+          "total": 9
+        }
+      },
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      }
+    },
+    {
+      "id": "patch-releases",
+      "meta": {
+        "name": {
+          "en": "Patch releases",
+          "de": "Patch-Releases",
+          "es": "Versiones de parche",
+          "fr": "Versions correctives"
+        },
+        "description": {
+          "en": "The share of the last 90 days' full releases whose patch number is above 0, standing in for how often a change needed fixing.",
+          "de": "Der Anteil der vollständigen Releases der letzten 90 Tage mit einer Patch-Nummer über 0, stellvertretend dafür, wie oft eine Änderung nachgebessert werden musste.",
+          "es": "La proporción de versiones completas de los últimos 90 días cuyo número de parche es mayor que 0, como indicador de cuántas veces un cambio necesitó un arreglo.",
+          "fr": "La part des versions complètes des 90 derniers jours dont le numéro de correctif dépasse 0, à la place de la fréquence à laquelle un changement a dû être corrigé."
+        }
+      },
+      "endpoints": [
+        "plugin.beyonders-studio.github.list-releases"
+      ],
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/weeks.ts\n  var DAY = 864e5;\n  var WEEK = 7 * DAY;\n\n  // src/widgets/patch-releases.ts\n  var VERSION = /(\\d+)\\.(\\d+)\\.(\\d+)$/;\n  function render(data, _config, context) {\n    const nothing = missing(data.values, context.locale);\n    if (nothing) return nothing;\n    const since = Date.now() - 90 * DAY;\n    const versions = data.rows.filter((row) => !row.prereleases && Date.parse(row.published_at ?? \"\") > since).map((row) => VERSION.exec(row.tags ?? \"\")).filter((version) => version !== null);\n    if (!versions.length) {\n      return {\n        v: 1,\n        scene: {\n          kind: \"empty\",\n          message: say(context.locale, {\n            en: \"No full release with an X.Y.Z version in the last 90 days\",\n            de: \"Kein vollständiges Release mit einer X.Y.Z-Version in den letzten 90 Tagen\",\n            es: \"Ninguna versión completa con número X.Y.Z en los últimos 90 días\",\n            fr: \"Aucune version complète numérotée X.Y.Z ces 90 derniers jours\"\n          })\n        }\n      };\n    }\n    const patches = versions.filter((version) => Number(version[3]) > 0).length;\n    const all = versions.length;\n    return {\n      v: 1,\n      scene: {\n        kind: \"metric\",\n        value: patches / all,\n        format: \"percent\",\n        label: say(context.locale, {\n          en: \"Patch releases\",\n          de: \"Patch-Releases\",\n          es: \"Versiones de parche\",\n          fr: \"Versions correctives\"\n        }),\n        caption: say(context.locale, {\n          en: `${patches} of ${all} full releases in the last 90 days`,\n          de: `${patches} von ${all} vollständigen Releases in den letzten 90 Tagen`,\n          es: `${patches} de ${all} versiones completas en los últimos 90 días`,\n          fr: `${patches} sur ${all} versions complètes ces 90 derniers jours`\n        })\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "sample_data": {
+        "plugin.beyonders-studio.github.list-releases": {
+          "tags": [
+            "v1.9.1",
+            "v1.9.0",
+            "v2.0.0-rc.1",
+            "v1.8.2",
+            "v1.8.1",
+            "v1.8.0",
+            "v1.7.0",
+            "v1.6.1",
+            "v1.6.0",
+            "v1.5.0"
+          ],
+          "names": [
+            "v1.9.1",
+            "v1.9.0",
+            "v2.0.0-rc.1",
+            "v1.8.2",
+            "v1.8.1",
+            "v1.8.0",
+            "v1.7.0",
+            "v1.6.1",
+            "v1.6.0",
+            "v1.5.0"
+          ],
+          "published_at": [
+            "2026-07-30T14:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-22T09:00:00Z",
+            "2026-07-16T15:00:00Z",
+            "2026-07-14T11:00:00Z",
+            "2026-07-08T10:00:00Z",
+            "2026-06-24T10:00:00Z",
+            "2026-06-12T16:00:00Z",
+            "2026-06-10T10:00:00Z",
+            "2026-05-27T10:00:00Z"
+          ],
+          "prereleases": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "urls": [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          "count": 10,
+          "total": 10
+        }
+      },
+      "requires": {
+        "all_of": [
+          "workspace"
+        ]
+      }
+    },
+    {
+      "id": "waiting-to-ship",
+      "meta": {
+        "name": {
+          "en": "Waiting to ship",
+          "de": "Wartet auf ein Release",
+          "es": "Pendiente de salir",
+          "fr": "En attente de sortie"
+        },
+        "description": {
+          "en": "Merged pull requests no full release has shipped yet, oldest first, with how long each has waited.",
+          "de": "Gemergte Pull Requests, die noch in keinem vollständigen Release erschienen sind, die ältesten zuerst, mit ihrer Wartezeit.",
+          "es": "Pull requests fusionadas que aún no han salido en ninguna versión completa, las más antiguas primero, con cuánto ha esperado cada una.",
+          "fr": "Pull requests fusionnées qu'aucune version complète n'a encore livrées, les plus anciennes d'abord, avec le temps d'attente de chacune."
+        }
+      },
+      "endpoints": [
+        "plugin.beyonders-studio.github.merged-work"
+      ],
+      "module_source": "(() => {\n  // src/widgets/words.ts\n  function say(locale, words) {\n    const language = (locale ?? \"en\").split(\"-\")[0].toLowerCase();\n    return language in words ? words[language] : words.en;\n  }\n\n  // src/widgets/missing.ts\n  var WHY = {\n    \"repository-required\": {\n      en: \"Choose a repository for this tile\",\n      de: \"Wähle ein Repository für diese Kachel\",\n      es: \"Elige un repositorio para esta tarjeta\",\n      fr: \"Choisissez un dépôt pour cette tuile\"\n    },\n    \"not-found\": {\n      en: \"That repository is not there, or not visible to the plug-in\",\n      de: \"Dieses Repository gibt es nicht, oder das Plug-in sieht es nicht\",\n      es: \"Ese repositorio no existe, o el plug-in no lo ve\",\n      fr: \"Ce dépôt n'existe pas, ou le plug-in ne le voit pas\"\n    },\n    \"not-authorized\": {\n      en: \"The organization has not granted the plug-in this\",\n      de: \"Die Organisation hat dem Plug-in das nicht gewährt\",\n      es: \"La organización no le ha concedido esto al plug-in\",\n      fr: \"L'organisation n'a pas accordé cela au plug-in\"\n    }\n  };\n  var NOTHING = {\n    en: \"There is nothing to show\",\n    de: \"Es gibt nichts anzuzeigen\",\n    es: \"No hay nada que mostrar\",\n    fr: \"Il n'y a rien à afficher\"\n  };\n  function missing(values, locale) {\n    const why = values.unavailable;\n    if (!why) return null;\n    return { v: 1, scene: { kind: \"empty\", message: say(locale, WHY[why] || NOTHING) } };\n  }\n\n  // src/widgets/waiting-to-ship.ts\n  function render(data, _config, context) {\n    const nothing = missing(data.values, context.locale);\n    if (nothing) return nothing;\n    const now = Date.now();\n    const waiting = data.rows.map((row) => ({ ...row, merged: Date.parse(row.merged_at ?? \"\") })).filter((row) => !row.tags && !Number.isNaN(row.merged)).sort((a, b) => a.merged - b.merged);\n    if (!waiting.length) {\n      return {\n        v: 1,\n        scene: {\n          kind: \"empty\",\n          message: say(context.locale, {\n            en: \"Nothing merged is waiting to ship\",\n            de: \"Nichts Gemergtes wartet auf ein Release\",\n            es: \"Nada fusionado está pendiente de salir\",\n            fr: \"Rien de fusionné n'attend de sortir\"\n          })\n        }\n      };\n    }\n    return {\n      v: 1,\n      scene: {\n        kind: \"table\",\n        columns: [\n          { key: \"number\", label: \"#\", align: \"end\" },\n          { key: \"title\", label: say(context.locale, { en: \"Pull request\", de: \"Pull Request\", es: \"Pull request\", fr: \"Pull request\" }) },\n          { key: \"merged\", label: say(context.locale, { en: \"Merged\", de: \"Gemergt\", es: \"Fusionada\", fr: \"Fusionnée\" }), format: \"date\" },\n          {\n            key: \"waited\",\n            label: say(context.locale, { en: \"Waiting\", de: \"Wartezeit\", es: \"Espera\", fr: \"Attente\" }),\n            align: \"end\",\n            format: \"duration\"\n          }\n        ],\n        rows: waiting.map((row) => ({\n          number: row.numbers || \"\",\n          title: row.titles || \"\",\n          merged: row.merged,\n          waited: now - row.merged\n        }))\n      }\n    };\n  }\n\n  // widget.js\n  globalThis.render = render;\n})();",
+      "sample_data": {
+        "plugin.beyonders-studio.github.merged-work": {
+          "numbers": [
+            790,
+            793,
+            797,
+            799,
+            802,
+            804,
+            806,
+            808,
+            811
+          ],
+          "titles": [
+            "Cache the issue counts",
+            "Retry a webhook delivery",
+            "Fix sign-in on the mobile app",
+            "Drop the unused index",
+            "Draw the review load",
+            "Bump the parser",
+            "Show the release notes",
+            "Speed up the search",
+            "Name the default branch"
+          ],
+          "urls": [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          "merged_at": [
+            "2026-07-06T15:00:00Z",
+            "2026-07-07T11:00:00Z",
+            "2026-07-13T09:00:00Z",
+            "2026-07-15T16:00:00Z",
+            "2026-07-20T10:00:00Z",
+            "2026-07-23T14:00:00Z",
+            "2026-07-29T09:00:00Z",
+            "2026-07-31T10:00:00Z",
+            "2026-08-01T17:00:00Z"
+          ],
+          "tags": [
+            "v1.8.0",
+            "v1.8.0",
+            "v1.8.1",
+            "v1.8.2",
+            "v1.9.0",
+            "v1.9.0",
+            "v1.9.1",
+            "",
+            ""
+          ],
+          "released_at": [
+            "2026-07-08T10:00:00Z",
+            "2026-07-08T10:00:00Z",
+            "2026-07-14T11:00:00Z",
+            "2026-07-16T15:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-27T10:00:00Z",
+            "2026-07-30T14:00:00Z",
+            "",
+            ""
+          ],
+          "lead_hours": [
+            43,
+            23,
+            26,
+            23,
+            168,
+            92,
+            29
+          ],
+          "count": 9,
+          "total": 9
         }
       },
       "requires": {
@@ -5805,6 +6572,79 @@
               "since_days": 14,
               "limit": 100,
               "sort": "updated"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "J0WA2NGCRRPSPH",
+      "public_id": "beyonders-studio.github-delivery",
+      "name": "Delivery",
+      "description": "A repository's delivery: release frequency, lead time, patch releases and what is waiting to ship.",
+      "layout": {
+        "columns": 12
+      },
+      "widgets": [
+        {
+          "id": "frequency",
+          "type": "release-frequency",
+          "title": "Release frequency",
+          "grid": {
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 4
+          },
+          "binding": {
+            "endpoint_id": "plugin.beyonders-studio.github.list-releases"
+          }
+        },
+        {
+          "id": "patches",
+          "type": "patch-releases",
+          "title": "Patch releases",
+          "grid": {
+            "x": 8,
+            "y": 0,
+            "w": 4,
+            "h": 4
+          },
+          "binding": {
+            "endpoint_id": "plugin.beyonders-studio.github.list-releases"
+          }
+        },
+        {
+          "id": "lead",
+          "type": "lead-time",
+          "title": "Lead time",
+          "grid": {
+            "x": 0,
+            "y": 4,
+            "w": 6,
+            "h": 5
+          },
+          "binding": {
+            "endpoint_id": "plugin.beyonders-studio.github.merged-work",
+            "params": {
+              "since_days": 90
+            }
+          }
+        },
+        {
+          "id": "waiting",
+          "type": "waiting-to-ship",
+          "title": "Waiting to ship",
+          "grid": {
+            "x": 6,
+            "y": 4,
+            "w": 6,
+            "h": 5
+          },
+          "binding": {
+            "endpoint_id": "plugin.beyonders-studio.github.merged-work",
+            "params": {
+              "since_days": 90
             }
           }
         }

@@ -60,6 +60,7 @@ import {
   ROLLUP_REFUSED,
   ROW_FIELDS,
   rows,
+  SEARCH_TIME,
   STATUS,
   subject,
   SUBJECT_FIELDS,
@@ -162,9 +163,6 @@ const REVIEW_AND_CHECKS = `
     : $rollup.state in ["PENDING", "EXPECTED"] ? "pending"
     : ""
   }`;
-
-/** A time as GitHub's search takes it. */
-const SEARCH_TIME = "[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]+00:00";
 
 export const findPullRequests = defineEndpoint({
   direction: "read",

@@ -71,10 +71,10 @@ describe("manifest", () => {
     expect(validateManifest(manifest)).toEqual([]);
   });
 
-  it("declares nineteen reads, eight writes and six announcements", () => {
+  it("declares twenty-one reads, eight writes and six announcements", () => {
     const counts: Record<string, number> = {};
     for (const endpoint of manifest.endpoints ?? []) counts[endpoint.direction] = (counts[endpoint.direction] ?? 0) + 1;
-    expect(counts).toEqual({ read: 19, write: 8, emit: 6 });
+    expect(counts).toEqual({ read: 21, write: 8, emit: 6 });
   });
 
   it("is declarative: Initiative calls GitHub itself, runs no service, and keeps links on the tasks it may read", () => {
@@ -122,6 +122,8 @@ describe("manifest", () => {
       READ.linkedWork,
       READ.myReviewRequests,
       READ.myPullRequests,
+      READ.listReleases,
+      READ.mergedWork,
       WRITE.startBranch,
     ] as string[];
     const said = (value: { key: string }) => ["review", "checks"].includes(value.key);

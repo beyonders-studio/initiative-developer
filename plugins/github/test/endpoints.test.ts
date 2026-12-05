@@ -263,6 +263,51 @@ const READS: ReadCase[] = [
       count: 4,
     },
   },
+  {
+    name: READ.listReleases,
+    params: { repo: "widgets" },
+    answers: ["rest/releases"],
+    result: {
+      tags: ["v1.3.0-rc.1", "v1.2.1", "v1.3.0-beta.1", "v1.2.0", "v1.1.0"],
+      names: ["v1.3.0-rc.1", "Sign-in fix", "v1.3.0 beta 1", "v1.2.0", ""],
+      published_at: ["2026-09-28T09:00:00Z", "2026-09-24T15:00:00Z", "2026-09-20T10:00:00Z", "2026-09-10T12:00:00Z", "2026-08-27T12:00:00Z"],
+      prereleases: [true, false, true, false, false],
+      urls: ["v1.3.0-rc.1", "v1.2.1", "v1.3.0-beta.1", "v1.2.0", "v1.1.0"].map((tag) => `https://github.com/acme/widgets/releases/tag/${tag}`),
+      count: 5,
+      total: 5,
+    },
+  },
+  {
+    // Oldest merge first; #30 and #31 merged after the newest full release.
+    name: READ.mergedWork,
+    params: { repo: "widgets" },
+    answers: ["graphql/merged-work"],
+    result: {
+      numbers: [22, 27, 25, 28, 30, 31],
+      titles: [
+        "Draw the review load",
+        "Drop the unused index",
+        "Bump the parser",
+        "Fix sign-in on the mobile app",
+        "Cache the issue counts",
+        "Retry a webhook delivery",
+      ],
+      urls: [22, 27, 25, 28, 30, 31].map((number) => `https://github.com/acme/widgets/pull/${number}`),
+      merged_at: [
+        "2026-08-26T18:00:00Z",
+        "2026-09-08T09:30:00Z",
+        "2026-09-10T12:00:00Z",
+        "2026-09-18T12:00:00Z",
+        "2026-09-25T10:00:00Z",
+        "2026-09-29T08:00:00Z",
+      ],
+      tags: ["v1.1.0", "v1.2.0", "v1.2.0", "v1.2.1", "", ""],
+      released_at: ["2026-08-27T12:00:00Z", "2026-09-10T12:00:00Z", "2026-09-10T12:00:00Z", "2026-09-24T15:00:00Z", "", ""],
+      lead_hours: [18, 50, 0, 147],
+      count: 6,
+      total: 6,
+    },
+  },
 ];
 
 /** GitHub's answer with a pull request's checks withheld: the field refused, the rest answered. */
@@ -279,7 +324,7 @@ function unchecked(name: string, nodes: (data: any) => any[]): any {
 }
 
 describe("reads", () => {
-  it("covers all nineteen", () => {
+  it("covers all twenty-one", () => {
     expect(READS.map((one) => one.name).sort()).toEqual(Object.values(READ).sort());
   });
 
@@ -459,6 +504,66 @@ describe("reads", () => {
     expect(await call(READ.linkedWork, {}, { body: answer })).toMatchObject({ result: { tasks: [], count: 0 } });
   });
 
+  it("lists a repository's releases as the installation, leaving drafts out", async () => {
+    const run = await call(READ.listReleases, { repo: "widgets" }, "rest/releases");
+    expect(run.requests).toEqual([
+      { method: "GET", url: `${API}/repos/acme/widgets/releases?per_page=100`, headers: HEADERS, connection: "workspace" },
+    ]);
+    // v1.3.0 is a draft.
+    expect(recorded("rest/releases").map((release: { tag_name: string }) => release.tag_name)).toContain("v1.3.0");
+    expect(run).toMatchObject({ result: { tags: expect.not.arrayContaining(["v1.3.0"]), count: 5, total: 5 } });
+    // GitHub says how many there are only by having no next page.
+    const link = '<https://api.github.com/repositories/1001/releases?per_page=100&page=2>; rel="next"';
+    const more = await call(READ.listReleases, { repo: "widgets" }, { headers: { Link: link }, body: recorded("rest/releases") });
+    expect(more).toMatchObject({ result: { count: 5, total: null } });
+  });
+
+  it("asks for a repository's releases and its pull requests merged in the last 90 days, or as many as it says", async () => {
+    const run = await call(READ.mergedWork, { repo: "widgets" }, "graphql/merged-work");
+    expect(run.requests[0].connection).toBe("workspace");
+    expect(variables(run)).toEqual({
+      owner: "acme",
+      repo: "widgets",
+      merged: "repo:acme/widgets is:pr is:merged merged:>=2026-07-03T12:00:00+00:00 sort:updated-desc",
+      first: 100,
+    });
+    const month = await call(READ.mergedWork, { repo: "widgets", since_days: 30 }, "graphql/merged-work");
+    expect(variables(month).merged).toBe("repo:acme/widgets is:pr is:merged merged:>=2026-09-01T12:00:00+00:00 sort:updated-desc");
+  });
+
+  describe("the release a merged pull request shipped in", () => {
+    /** One pull request's row of merged work, its columns read side by side as Initiative reads them. */
+    async function shipped(number: number, answer: unknown = recorded("graphql/merged-work")) {
+      const run = await call(READ.mergedWork, { repo: "widgets" }, { body: answer });
+      const result = (run as { result: Record<string, unknown[]> }).result;
+      const row = result.numbers.indexOf(number);
+      return { tag: result.tags[row], released_at: result.released_at[row], lead_hours: result.lead_hours[row] };
+    }
+
+    it("is never a draft", async () => {
+      // #30 merged the day before the draft v1.2.2 was published.
+      expect(await shipped(30)).toMatchObject({ tag: "" });
+      const published = recorded("graphql/merged-work");
+      published.data.repository.releases.nodes.find((node: { tagName: string }) => node.tagName === "v1.2.2").isDraft = false;
+      expect(await shipped(30, published)).toEqual({ tag: "v1.2.2", released_at: "2026-09-26T09:00:00Z", lead_hours: 23 });
+    });
+
+    it("is never a pre-release", async () => {
+      // #28 merged two days before v1.3.0-beta.1, and six before v1.2.1.
+      expect(await shipped(28)).toEqual({ tag: "v1.2.1", released_at: "2026-09-24T15:00:00Z", lead_hours: 147 });
+    });
+
+    it("is the first full release published at or after the merge, which lead time runs to", async () => {
+      // #27 shipped in v1.2.0, not in v1.2.1 after it; #25 merged as v1.2.0 was published.
+      expect(await shipped(27)).toEqual({ tag: "v1.2.0", released_at: "2026-09-10T12:00:00Z", lead_hours: 50 });
+      expect(await shipped(25)).toEqual({ tag: "v1.2.0", released_at: "2026-09-10T12:00:00Z", lead_hours: 0 });
+    });
+
+    it("is none for a pull request merged after the newest full release, which is waiting to ship", async () => {
+      expect(await shipped(31)).toEqual({ tag: "", released_at: "", lead_hours: undefined });
+    });
+  });
+
   it("answers what it can of a pull request whose checks GitHub withholds", async () => {
     const one = await call(READ.getPullRequest, { repo: "widgets", number: 9 }, { body: unchecked("graphql/pull", (data) => [data.repository.pullRequest]) });
     expect(one).toMatchObject({ result: { number: 9, state: "merged", review: "approved", checks: null } });
@@ -475,6 +580,10 @@ describe("reads", () => {
     expect(await call(READ.listProjectFields, {}, refused)).toMatchObject({ unavailable: "project-required" });
     expect(await call(READ.listProjectOptions, { project_id: "PVT_1" }, refused)).toMatchObject({ unavailable: "field-required" });
     expect(await call(READ.reviewQueue, {}, refused)).toMatchObject({ unavailable: "repository-required" });
+    expect(await call(READ.listReleases, {}, { status: 404, body: { message: "Not Found" } })).toMatchObject({
+      unavailable: "repository-required",
+    });
+    expect(await call(READ.mergedWork, {}, refused)).toMatchObject({ unavailable: "repository-required" });
   });
 
   it("searches one repository of the organization, or none", async () => {
@@ -482,14 +591,19 @@ describe("reads", () => {
       const run = await call(READ.findPullRequests, { repo }, "graphql/search");
       expect(variables(run).query, repo).toBe("repo:acme/ is:pr is:open sort:created-desc");
       expect(run).toMatchObject({ unavailable: "repository-required" });
+      const merged = await call(READ.mergedWork, { repo }, "graphql/merged-work");
+      expect(variables(merged).merged, repo).toMatch(/^repo:acme\/ is:pr is:merged merged:>=/);
+      expect(merged).toMatchObject({ unavailable: "repository-required" });
     }
   });
 
   it("says a repository, issue or pull request is not there", async () => {
-    for (const name of [READ.listLabels, READ.listAssignees, READ.findIssues, READ.getIssue, READ.listAlerts, READ.findProjectItem]) {
+    for (const name of [READ.listLabels, READ.listAssignees, READ.findIssues, READ.getIssue, READ.listAlerts, READ.findProjectItem, READ.mergedWork]) {
       const run = await call(name, { repo: "elsewhere", number: 7, project_id: "PVT_1" }, "graphql/not-found");
       expect(run).toMatchObject({ unavailable: "not-found" });
     }
+    const releases = await call(READ.listReleases, { repo: "elsewhere" }, { status: 404, body: { message: "Not Found" } });
+    expect(releases).toMatchObject({ unavailable: "not-found" });
   });
 
   it("reads GitHub's refusal inside a GraphQL answer", async () => {

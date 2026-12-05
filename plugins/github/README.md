@@ -13,11 +13,11 @@ There is no service to run beside it.
 
 | | |
 |---|---|
-| **Nineteen reads** | Repositories · who can be assigned · branches · labels · milestones · one issue · find issues · one pull request · find pull requests · pull requests waiting on your review · your review requests · your pull requests · Dependabot alerts · project boards · a board's fields · a field's values · an issue's card · pull requests changed since a time · open pull requests that name a task |
+| **Twenty-one reads** | Repositories · who can be assigned · branches · labels · milestones · one issue · find issues · one pull request · find pull requests · pull requests waiting on your review · your review requests · your pull requests · Dependabot alerts · project boards · a board's fields · a field's values · an issue's card · pull requests changed since a time · open pull requests that name a task · releases · merged pull requests and the release each shipped in |
 | **Eight writes** | Open an issue · comment · close · reopen · change labels · request a review · move a Projects card · start a branch |
 | **Six announcements** | An issue was opened · an issue was closed · a review was requested · a release was published · a pre-release was published · a tag was pushed |
-| **Seven widgets** | Open issues · pull requests waiting on your review · your review requests · your pull requests · linked pull requests · Dependabot alerts by severity · a fortnight of opened against closed |
-| **A dashboard** | *GitHub overview*, arranging four of the widgets. Point each tile at a repository where you place it. |
+| **Eleven widgets** | Open issues · pull requests waiting on your review · your review requests · your pull requests · linked pull requests · Dependabot alerts by severity · a fortnight of opened against closed · release frequency · lead time · patch releases · waiting to ship |
+| **Two dashboards** | *GitHub overview*, arranging four of the widgets, and *Delivery*, arranging the four that measure how a repository ships. Point each tile at a repository where you place it. See [Delivery](#delivery). |
 | **Task links** | A task's pull requests, with each one's status, review and checks, its branches and its commits; a *GitHub* section for tasks with **Start a branch**, **Link a pull request** and **Unlink**. See [Linking tasks](#linking-tasks). |
 
 Every endpoint, widget and connection, and everything it adds to tasks, is
@@ -198,6 +198,26 @@ the member's own GitHub account.
 
 A prefix is unique on one server. If another Initiative server registers its own
 GitHub App on the same organization, each links references by its own prefixes.
+
+## Delivery
+
+The *Delivery* dashboard measures how one repository ships, with three of the
+four DORA metrics: time to restore service is not covered. A published release
+stands for a deploy; a pre-release or a draft does not. Weeks run from Monday,
+in UTC.
+
+| Tile | Measures |
+|---|---|
+| *Release frequency* | Full releases a week over the last 12 weeks, and the average of the last 4. |
+| *Lead time* | The median time from a pull request's merge to the first full release published at or after it, over the pull requests merged in the last 90 days that have shipped, and that median for each week a release went out. Hours up to 48, days past that. |
+| *Patch releases* | The share of the last 90 days' full releases whose patch number is above 0, read from the `X.Y.Z` a tag ends with (`v0.81.1`, `hoard-v0.8.1`). It stands in for change failure rate. A tag naming no such version is left out. |
+| *Waiting to ship* | Pull requests merged in the last 90 days that no full release has shipped yet, oldest merge first, with how long each has waited. |
+
+- Lead time runs from the merge, not from the first commit.
+- *Release frequency* and *Patch releases* read `list-releases`, the newest
+  hundred releases. *Lead time* and *Waiting to ship* read `merged-work`, which
+  asks for the newest hundred releases and the hundred merged pull requests
+  most recently updated, in one call.
 
 ## Upgrading to commit links
 

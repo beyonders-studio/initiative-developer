@@ -9,9 +9,10 @@ import type { LocalizedText, ParamSpec, ParamType, ReturnSpec, ReturnValueType }
 
 export const PUBLIC_ID = "beyonders-studio.github";
 
-/** The catalog listing's uid, and the bundled dashboard's. Immutable. */
+/** The catalog listing's uid, and the bundled dashboards'. Immutable. */
 export const LISTING_UID = "XTEAP993JW1E94";
 export const DASHBOARD_UID = "YB67VZS8NB161S";
+export const DELIVERY_DASHBOARD_UID = "J0WA2NGCRRPSPH";
 
 /** The community's GitHub installation, which Initiative connects on GitHub's install page. */
 export const WORKSPACE = "workspace";
@@ -48,6 +49,8 @@ export const READ = {
   linkedWork: "linked-work",
   myReviewRequests: "my-review-requests",
   myPullRequests: "my-pull-requests",
+  listReleases: "list-releases",
+  mergedWork: "merged-work",
 } as const;
 
 export const WRITE = {
