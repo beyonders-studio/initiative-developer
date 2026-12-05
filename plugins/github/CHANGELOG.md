@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [9.2.0]
+
+Built for Initiative 0.81.0. A *Delivery* dashboard shows how a repository
+ships.
+
 ### Added
 
 - A *Delivery* dashboard for a repository, with four new widgets: *Release
