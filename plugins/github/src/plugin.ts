@@ -823,11 +823,11 @@ export default definePlugin({
   // are bundled in the manifest, and a deployment publishes them from there.
   listing: {
     publisher: "beyonders-studio",
-    summary: "Your organization's issues, reviews and dependency alerts, on a dashboard and in your automations.",
+    summary: "Your organization's issues, reviews, releases and dependency alerts, on a dashboard and in your automations.",
     description: [
       "Bring a GitHub organization into your community.",
       "",
-      "An admin connects the organization once, on GitHub's own install page, and picks the repositories the plug-in may see. Dashboards then show open issues, pull requests waiting on review, Dependabot alerts and a fortnight of throughput for everyone, with nobody pasting a token.",
+      "An admin connects the organization once, on GitHub's own install page, and picks the repositories the plug-in may see. Dashboards then show open issues, pull requests waiting on review, Dependabot alerts and a fortnight of throughput for everyone, with nobody pasting a token. A Delivery dashboard shows how often a repository releases, how long merged work waits for a release, and what is waiting now.",
       "",
       "Automations can open, comment on, close, label and move issues, as the organization or as a member who connects their own GitHub account. Members who connect get their own review queue, and their own review requests and pull requests show in any community with the plug-in, whether or not it has connected an organization.",
       "",
@@ -848,11 +848,11 @@ export default definePlugin({
         alt: "A task with its GitHub section: two linked pull requests, one open and one merged, each approved and passing its checks, and the task's branch.",
       },
     ],
-    version: "9.1.0",
+    version: "9.2.0",
     // The oldest Initiative that runs a plug-in's calls to GitHub itself, and an
     // after_connect in steps; an older one refuses this manifest.
     minAppVersion: "0.75.0",
     releaseNotes:
-      "A commit whose message names a task links to it when it is pushed, in the task's new Commits field. An organization that already has the GitHub App can be connected by several communities: connecting signs you in to GitHub first and connects the installation you control. An existing GitHub App subscribes to the Push event by hand. Built on initiative-plugin-sdk 11.4. Needs an Initiative serving plug-in API 11.3 (Initiative 0.81.0); an older one refuses to install it.",
+      "A Delivery dashboard for a repository: release frequency, lead time, patch releases, and the merged pull requests waiting to ship, with the two reads behind them. Needs an Initiative serving plug-in API 11.3 (Initiative 0.81.0); an older one refuses to install it.",
   },
 });
