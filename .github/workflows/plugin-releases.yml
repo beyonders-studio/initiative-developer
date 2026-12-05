@@ -1,0 +1,58 @@
+name: Plug-in releases
+
+# Each plug-in under plugins/ is released on its own. When a push to main
+# brings a plug-in's package.json to a version that has no release yet, this
+# publishes one, tagged <folder>-plugin-v<version> at that commit, with that
+# version's section of the plug-in's CHANGELOG.md. A new plug-in needs nothing
+# added here.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/*/package.json"
+      - ".github/workflows/plugin-releases.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-releases
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Release each plug-in whose version has no release
+        run: |
+          set -euo pipefail
+          failed=0
+          for package in plugins/*/package.json; do
+            folder=$(basename "$(dirname "$package")")
+            version=$(jq -r .version "$package")
+            tag="$folder-plugin-v$version"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "$tag: already released"
+              continue
+            fi
+            notes="$RUNNER_TEMP/$folder.md"
+            awk -v heading="## [$version]" '
+              index($0, heading) == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' "plugins/$folder/CHANGELOG.md" > "$notes"
+            if ! grep -q '[^[:space:]]' "$notes"; then
+              echo "::error file=plugins/$folder/CHANGELOG.md::No [$version] section to release $tag with"
+              failed=1
+              continue
+            fi
+            name=$(jq -r .default_name "plugins/$folder/manifest.json")
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$name plug-in $version" --notes-file "$notes"
+          done
+          exit "$failed"

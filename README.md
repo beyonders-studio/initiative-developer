@@ -13,4 +13,8 @@ Where Initiative's plug-ins are built and published.
 A listing is added by a pull request that adds its source under
 `registry/sources/<publisher>/<listing>/`. Merging it publishes it.
 
+Each plug-in is released on its own. Merging the pull request that bumps a
+plug-in's version publishes a GitHub Release tagged
+`<folder>-plugin-v<version>`, with that version's changelog section.
+
 MIT licensed.
