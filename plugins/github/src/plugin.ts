@@ -23,11 +23,12 @@ import {
   requestReview,
   reviewQueue,
 } from "./endpoints/pulls.js";
+import { listReleases, mergedWork } from "./endpoints/releases.js";
 import { listAssignees, listBranches, listRepositories, startBranch } from "./endpoints/repositories.js";
 import { listAlerts } from "./endpoints/security.js";
 import { API, quote, rest, WEB } from "./endpoints/support.js";
 import { ACTIONS, FIELDS, HELP, LINK_EVENTS, PARTS, SCHEDULES, SETTINGS } from "./linking.js";
-import { ACCOUNT, DASHBOARD_UID, LISTING_UID, PUBLIC_ID, READ, text, WORKSPACE, WRITE } from "./vocabulary.js";
+import { ACCOUNT, DASHBOARD_UID, DELIVERY_DASHBOARD_UID, LISTING_UID, PUBLIC_ID, READ, text, WORKSPACE, WRITE } from "./vocabulary.js";
 
 /**
  * The permissions the GitHub App registration asks for. Initiative shows them
@@ -118,6 +119,71 @@ const pages = (items: string): Paging => ({
 /** A delivery about the GitHub App's installation itself. */
 const installation = (action: string) =>
   `headers."x-github-event" = "installation" and payload.action = ${quote(action)}`;
+
+/** Ten releases leading up to the day Initiative previews a widget on, 3 August 2026. */
+const RELEASES_SAMPLE = {
+  tags: ["v1.9.1", "v1.9.0", "v2.0.0-rc.1", "v1.8.2", "v1.8.1", "v1.8.0", "v1.7.0", "v1.6.1", "v1.6.0", "v1.5.0"],
+  names: ["v1.9.1", "v1.9.0", "v2.0.0-rc.1", "v1.8.2", "v1.8.1", "v1.8.0", "v1.7.0", "v1.6.1", "v1.6.0", "v1.5.0"],
+  published_at: [
+    "2026-07-30T14:00:00Z",
+    "2026-07-27T10:00:00Z",
+    "2026-07-22T09:00:00Z",
+    "2026-07-16T15:00:00Z",
+    "2026-07-14T11:00:00Z",
+    "2026-07-08T10:00:00Z",
+    "2026-06-24T10:00:00Z",
+    "2026-06-12T16:00:00Z",
+    "2026-06-10T10:00:00Z",
+    "2026-05-27T10:00:00Z",
+  ],
+  prereleases: [false, false, true, false, false, false, false, false, false, false],
+  urls: ["#", "#", "#", "#", "#", "#", "#", "#", "#", "#"],
+  count: 10,
+  total: 10,
+};
+
+/** The pull requests those releases shipped, and two merged since the last. */
+const MERGED_SAMPLE = {
+  numbers: [790, 793, 797, 799, 802, 804, 806, 808, 811],
+  titles: [
+    "Cache the issue counts",
+    "Retry a webhook delivery",
+    "Fix sign-in on the mobile app",
+    "Drop the unused index",
+    "Draw the review load",
+    "Bump the parser",
+    "Show the release notes",
+    "Speed up the search",
+    "Name the default branch",
+  ],
+  urls: ["#", "#", "#", "#", "#", "#", "#", "#", "#"],
+  merged_at: [
+    "2026-07-06T15:00:00Z",
+    "2026-07-07T11:00:00Z",
+    "2026-07-13T09:00:00Z",
+    "2026-07-15T16:00:00Z",
+    "2026-07-20T10:00:00Z",
+    "2026-07-23T14:00:00Z",
+    "2026-07-29T09:00:00Z",
+    "2026-07-31T10:00:00Z",
+    "2026-08-01T17:00:00Z",
+  ],
+  tags: ["v1.8.0", "v1.8.0", "v1.8.1", "v1.8.2", "v1.9.0", "v1.9.0", "v1.9.1", "", ""],
+  released_at: [
+    "2026-07-08T10:00:00Z",
+    "2026-07-08T10:00:00Z",
+    "2026-07-14T11:00:00Z",
+    "2026-07-16T15:00:00Z",
+    "2026-07-27T10:00:00Z",
+    "2026-07-27T10:00:00Z",
+    "2026-07-30T14:00:00Z",
+    "",
+    "",
+  ],
+  lead_hours: [43, 23, 26, 23, 168, 92, 29],
+  count: 9,
+  total: 9,
+};
 
 export default definePlugin({
   publicId: PUBLIC_ID,
@@ -423,6 +489,8 @@ export default definePlugin({
     [READ.linkedWork]: linkedWork,
     [READ.myReviewRequests]: myReviewRequests,
     [READ.myPullRequests]: myPullRequests,
+    [READ.listReleases]: listReleases,
+    [READ.mergedWork]: mergedWork,
     [WRITE.openIssue]: openIssue,
     [WRITE.comment]: comment,
     [WRITE.closeIssue]: closeIssue,
@@ -606,6 +674,67 @@ export default definePlugin({
       },
       requires: { all_of: [WORKSPACE] },
     },
+    // The Delivery tiles, which count a published release as a deploy.
+    "release-frequency": {
+      meta: {
+        name: { en: "Release frequency", de: "Release-Häufigkeit", es: "Frecuencia de versiones", fr: "Fréquence des versions" },
+        description: {
+          en: "Full releases a week over the last twelve weeks, and the average of the last four. Pre-releases do not count.",
+          de: "Vollständige Releases pro Woche über die letzten zwölf Wochen und der Durchschnitt der letzten vier. Pre-Releases zählen nicht.",
+          es: "Versiones completas por semana en las últimas doce semanas, y la media de las últimas cuatro. Las versiones preliminares no cuentan.",
+          fr: "Versions complètes par semaine sur les douze dernières semaines, et la moyenne des quatre dernières. Les préversions ne comptent pas.",
+        },
+      },
+      endpoints: [READ.listReleases],
+      module: "src/widgets/release-frequency.ts",
+      sample_data: { [READ.listReleases]: RELEASES_SAMPLE },
+      requires: { all_of: [WORKSPACE] },
+    },
+    "lead-time": {
+      meta: {
+        name: { en: "Lead time", de: "Durchlaufzeit", es: "Tiempo de entrega", fr: "Délai de livraison" },
+        description: {
+          en: "The median time from a pull request's merge to the first full release after it, and its trend by release week.",
+          de: "Die mittlere Zeit vom Merge eines Pull Requests bis zum ersten vollständigen Release danach, und ihr Verlauf nach Release-Woche.",
+          es: "La mediana del tiempo desde que se fusiona una pull request hasta la primera versión completa posterior, y su evolución por semana de versión.",
+          fr: "Le temps médian entre la fusion d'une pull request et la première version complète qui suit, et son évolution par semaine de version.",
+        },
+      },
+      endpoints: [READ.mergedWork],
+      module: "src/widgets/lead-time.ts",
+      sample_data: { [READ.mergedWork]: MERGED_SAMPLE },
+      requires: { all_of: [WORKSPACE] },
+    },
+    "patch-releases": {
+      meta: {
+        name: { en: "Patch releases", de: "Patch-Releases", es: "Versiones de parche", fr: "Versions correctives" },
+        description: {
+          en: "The share of the last 90 days' full releases whose patch number is above 0, standing in for how often a change needed fixing.",
+          de: "Der Anteil der vollständigen Releases der letzten 90 Tage mit einer Patch-Nummer über 0, stellvertretend dafür, wie oft eine Änderung nachgebessert werden musste.",
+          es: "La proporción de versiones completas de los últimos 90 días cuyo número de parche es mayor que 0, como indicador de cuántas veces un cambio necesitó un arreglo.",
+          fr: "La part des versions complètes des 90 derniers jours dont le numéro de correctif dépasse 0, à la place de la fréquence à laquelle un changement a dû être corrigé.",
+        },
+      },
+      endpoints: [READ.listReleases],
+      module: "src/widgets/patch-releases.ts",
+      sample_data: { [READ.listReleases]: RELEASES_SAMPLE },
+      requires: { all_of: [WORKSPACE] },
+    },
+    "waiting-to-ship": {
+      meta: {
+        name: { en: "Waiting to ship", de: "Wartet auf ein Release", es: "Pendiente de salir", fr: "En attente de sortie" },
+        description: {
+          en: "Merged pull requests no full release has shipped yet, oldest first, with how long each has waited.",
+          de: "Gemergte Pull Requests, die noch in keinem vollständigen Release erschienen sind, die ältesten zuerst, mit ihrer Wartezeit.",
+          es: "Pull requests fusionadas que aún no han salido en ninguna versión completa, las más antiguas primero, con cuánto ha esperado cada una.",
+          fr: "Pull requests fusionnées qu'aucune version complète n'a encore livrées, les plus anciennes d'abord, avec le temps d'attente de chacune.",
+        },
+      },
+      endpoints: [READ.mergedWork],
+      module: "src/widgets/waiting-to-ship.ts",
+      sample_data: { [READ.mergedWork]: MERGED_SAMPLE },
+      requires: { all_of: [WORKSPACE] },
+    },
   },
 
   // Every tile is pointed at a repository where it sits: a repository is one
@@ -651,11 +780,47 @@ export default definePlugin({
         },
       ],
     },
+    {
+      uid: DELIVERY_DASHBOARD_UID,
+      public_id: "beyonders-studio.github-delivery",
+      name: "Delivery",
+      description: "A repository's delivery: release frequency, lead time, patch releases and what is waiting to ship.",
+      layout: { columns: 12 },
+      widgets: [
+        {
+          id: "frequency",
+          type: "release-frequency",
+          title: "Release frequency",
+          grid: { x: 0, y: 0, w: 8, h: 4 },
+          binding: { endpoint_id: READ.listReleases },
+        },
+        {
+          id: "patches",
+          type: "patch-releases",
+          title: "Patch releases",
+          grid: { x: 8, y: 0, w: 4, h: 4 },
+          binding: { endpoint_id: READ.listReleases },
+        },
+        {
+          id: "lead",
+          type: "lead-time",
+          title: "Lead time",
+          grid: { x: 0, y: 4, w: 6, h: 5 },
+          binding: { endpoint_id: READ.mergedWork, params: { since_days: 90 } },
+        },
+        {
+          id: "waiting",
+          type: "waiting-to-ship",
+          title: "Waiting to ship",
+          grid: { x: 6, y: 4, w: 6, h: 5 },
+          binding: { endpoint_id: READ.mergedWork, params: { since_days: 90 } },
+        },
+      ],
+    },
   ],
 
-  // The registry listing. The "GitHub overview" dashboard is not a listing
-  // of its own: it is bundled in the manifest, and a deployment publishes it
-  // from there.
+  // The registry listing. The dashboards are not listings of their own: they
+  // are bundled in the manifest, and a deployment publishes them from there.
   listing: {
     publisher: "beyonders-studio",
     summary: "Your organization's issues, reviews and dependency alerts, on a dashboard and in your automations.",

@@ -1,0 +1,87 @@
+{
+  "data": {
+    "repository": {
+      "releases": {
+        "nodes": [
+          {
+            "tagName": "v1.3.0-rc.1",
+            "publishedAt": "2026-09-28T09:00:00Z",
+            "isPrerelease": true,
+            "isDraft": false
+          },
+          {
+            "tagName": "v1.2.2",
+            "publishedAt": "2026-09-26T09:00:00Z",
+            "isPrerelease": false,
+            "isDraft": true
+          },
+          {
+            "tagName": "v1.2.1",
+            "publishedAt": "2026-09-24T15:00:00Z",
+            "isPrerelease": false,
+            "isDraft": false
+          },
+          {
+            "tagName": "v1.3.0-beta.1",
+            "publishedAt": "2026-09-20T10:00:00Z",
+            "isPrerelease": true,
+            "isDraft": false
+          },
+          {
+            "tagName": "v1.2.0",
+            "publishedAt": "2026-09-10T12:00:00Z",
+            "isPrerelease": false,
+            "isDraft": false
+          },
+          {
+            "tagName": "v1.1.0",
+            "publishedAt": "2026-08-27T12:00:00Z",
+            "isPrerelease": false,
+            "isDraft": false
+          }
+        ]
+      }
+    },
+    "search": {
+      "issueCount": 6,
+      "nodes": [
+        {
+          "number": 31,
+          "title": "Retry a webhook delivery",
+          "url": "https://github.com/acme/widgets/pull/31",
+          "mergedAt": "2026-09-29T08:00:00Z"
+        },
+        {
+          "number": 30,
+          "title": "Cache the issue counts",
+          "url": "https://github.com/acme/widgets/pull/30",
+          "mergedAt": "2026-09-25T10:00:00Z"
+        },
+        {
+          "number": 28,
+          "title": "Fix sign-in on the mobile app",
+          "url": "https://github.com/acme/widgets/pull/28",
+          "mergedAt": "2026-09-18T12:00:00Z"
+        },
+        {
+          "number": 25,
+          "title": "Bump the parser",
+          "url": "https://github.com/acme/widgets/pull/25",
+          "mergedAt": "2026-09-10T12:00:00Z"
+        },
+        {
+          "number": 27,
+          "title": "Drop the unused index",
+          "url": "https://github.com/acme/widgets/pull/27",
+          "mergedAt": "2026-09-08T09:30:00Z"
+        },
+        {
+          "number": 22,
+          "title": "Draw the review load",
+          "url": "https://github.com/acme/widgets/pull/22",
+          "mergedAt": "2026-08-26T18:00:00Z"
+        }
+      ]
+    }
+  }
+}

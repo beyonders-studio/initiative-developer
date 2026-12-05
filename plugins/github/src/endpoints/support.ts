@@ -196,6 +196,9 @@ export const SINCE = `(
   : params.since_days > 0 ? $fromMillis($millis() - params.since_days * 86400000)
 )`;
 
+/** A time as GitHub's search takes it. */
+export const SEARCH_TIME = "[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]+00:00";
+
 /** The variables naming the call's repository on the organization. */
 export const REPO_VARIABLES = `"owner": connections.workspace.owner, "repo": ${REPO_NAME}`;
 

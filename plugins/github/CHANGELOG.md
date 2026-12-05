@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- A *Delivery* dashboard for a repository, with four new widgets: *Release
+  frequency*, full releases a week over twelve weeks; *Lead time*, the median
+  time from a pull request's merge to the first full release after it;
+  *Patch releases*, the share of the last 90 days' releases that are patches,
+  standing in for change failure rate; and *Waiting to ship*, merged pull
+  requests no release has shipped yet. A published release, other than a
+  pre-release, stands for a deploy. See the README.
+- `list-releases`, a repository's published releases, and `merged-work`, its
+  pull requests merged in recent days, each with the first full release it
+  shipped in and the hours from merge to that release.
+
 ## [9.1.0]
 
 Built for Initiative 0.81.0. Commits link to the tasks they name, and an
