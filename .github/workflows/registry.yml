@@ -15,6 +15,11 @@ name: Registry
 # repository (workflow_dispatch), because GitHub turns a public
 # repository's schedules off after 60 days without a commit.
 #
+# Pages keeps the first deployment of each commit, so a run on a commit
+# already published would change nothing. Each publish is deployed as a
+# commit of its own: main's tree with main as its parent, held on the
+# registry-pages branch, which nothing builds from.
+#
 # Every listing is held to the uid initiative-packages issued it as public
 # (registry/initiative_registry/issued.py): its ledger, listings.json, is read
 # with the release app (organization variable RELEASE_APP_CLIENT_ID and
@@ -80,8 +85,35 @@ jobs:
       - name: Build and verify with keys made for this run
         run: scripts/ephemeral-build.sh "$RUNNER_TEMP/registry"
 
-  publish:
+  commit:
     needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: A commit of its own for this publish
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.tree.sha)
+          sha=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" \
+            -f message="Publish the registry (run $GITHUB_RUN_ID)" \
+            -f tree="$tree" -f "parents[]=$GITHUB_SHA" --jq .sha)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/registry-pages" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/registry-pages" \
+              -f sha="$sha" -F force=true --silent
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref=refs/heads/registry-pages -f sha="$sha" --silent
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [check, commit]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -93,7 +125,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.pages.outputs.base_url }}
     defaults:
       run:
         working-directory: registry
@@ -150,10 +182,35 @@ jobs:
           --root metadata/1.root.json
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: steps.signed.outputs.ready == 'true'
+        id: pages
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: steps.signed.outputs.ready == 'true'
+        id: artifact
         with:
           path: ${{ runner.temp }}/site
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # The calls actions/deploy-pages makes, under this publish's own commit
+      # rather than the run's.
+      - name: Deploy to GitHub Pages
         if: steps.signed.outputs.ready == 'true'
-        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact_id }}
+          BUILD_VERSION: ${{ needs.commit.outputs.sha }}
+        run: |
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+          echo "::add-mask::$oidc"
+          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments" \
+            -F artifact_id="$ARTIFACT_ID" -f pages_build_version="$BUILD_VERSION" \
+            -f oidc_token="$oidc" --jq .id)
+          for _ in $(seq 60); do
+            sleep 10
+            status=$(gh api "repos/$GITHUB_REPOSITORY/pages/deployments/$id" --jq .status || echo unknown)
+            case "$status" in
+              succeed) echo "Deployed $BUILD_VERSION"; exit 0 ;;
+              deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost)
+                echo "::error::Pages deployment $id: $status"; exit 1 ;;
+            esac
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/deployments/$id/cancel" --silent || true
+          echo "::error::Pages deployment $id did not finish in 10 minutes"; exit 1
