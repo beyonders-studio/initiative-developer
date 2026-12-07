@@ -91,6 +91,9 @@ export default definePlugin({
   // A flow at the store's own address, filled from the install's settings, and
   // webhooks routed by a header are 11.5's.
   minPluginApi: "11.5",
+  // Until the Initiative app is listed on the Shopify App Store, only the
+  // communities a deployment's owner picks can install it.
+  availability: "beta",
   hosts: ["*.myshopify.com", "apps.shopify.com"],
   // Shopify takes the token in its own header, bare.
   auth: { header: "X-Shopify-Access-Token", prefix: "" },
@@ -473,10 +476,10 @@ export default definePlugin({
     ].join("\n"),
     avatar: "assets/avatar.png",
     images: [],
-    version: "1.0.0",
+    version: "1.0.1",
     // The oldest Initiative that runs a flow at a store's own address and
     // routes a webhook by a header; an older one refuses this manifest.
     minAppVersion: "0.83.0",
-    releaseNotes: "The first release: a Store dashboard, orders on tasks, and a store's catalog, content, metadata and stock in automations.",
+    releaseNotes: "In beta: only the communities a server's operator picks can install it. A Store dashboard, orders on tasks, and a store's catalog, content, metadata and stock in automations.",
   },
 });
