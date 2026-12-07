@@ -1,0 +1,28 @@
+{
+  "name": "initiative-shopify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Shopify store in an Initiative community: its orders on tasks, its figures on a dashboard, and its products, collections, blogs, images and metadata in automations.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "test:watch": "vitest",
+    "manifest": "initiative-plugin build",
+    "manifest:check": "initiative-plugin build --check",
+    "listing": "initiative-plugin build --registry ../../registry/sources"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  },
+  "dependencies": {
+    "initiative-plugin-sdk": "11.5.1"
+  }
+}
