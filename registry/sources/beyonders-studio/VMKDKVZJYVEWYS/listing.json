@@ -9,14 +9,14 @@
   "description": "Bring a Shopify store into your community.\n\nInstall Initiative from the Shopify App Store and connect the store to a community, or connect it from the plug-in here. A Store dashboard then shows today's and this week's sales, the orders waiting to be fulfilled, returns waiting, what is running low and the best sellers, for everyone, across every location.\n\nTasks link to the orders they are about and show each one's payment, fulfilment and return as it changes. Automations start when an order is placed, paid, fulfilled, cancelled or refunded, a return is requested, a product changes or stock moves, and they can create and change products, variants, collections, blog posts, images, metafields and stock, as the store or as a member on their own Shopify account.\n\nThe plug-in never reads a customer's name, email, phone or address.",
   "avatar": {
     "path": "assets/avatar.png",
-    "sha256": "5caab5305ce6da45d5694c40536a90e87088c051edf2e7defaf468c2f314ab2d"
+    "sha256": "79419ab6ed5f7aa7b961777ec6b3153bc949aa1e6f334588472a3fdcbc200282"
   },
   "versions": [
     {
-      "version": "1.0.0",
-      "definition": "1.0.0/manifest.json",
+      "version": "1.0.1",
+      "definition": "1.0.1/manifest.json",
       "min_app_version": "0.83.0",
-      "release_notes": "The first release: a Store dashboard, orders on tasks, and a store's catalog, content, metadata and stock in automations."
+      "release_notes": "In beta: only the communities a server's operator picks can install it. A Store dashboard, orders on tasks, and a store's catalog, content, metadata and stock in automations."
     }
   ],
   "registration": {
