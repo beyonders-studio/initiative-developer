@@ -33,17 +33,17 @@ describe("manifest", () => {
     expect(validateManifest(manifest)).toEqual([]);
   });
 
-  it("declares twenty-two reads, twenty-one writes and ten announcements", () => {
+  it("declares twenty-two reads, twenty-one writes and eleven announcements", () => {
     const counts: Record<string, number> = {};
     for (const endpoint of manifest.endpoints ?? []) counts[endpoint.direction] = (counts[endpoint.direction] ?? 0) + 1;
-    expect(counts).toEqual({ read: 22, write: 21, emit: 10 });
+    expect(counts).toEqual({ read: 22, write: 21, emit: 11 });
   });
 
   it("is declarative: Initiative calls the store itself and keeps links on the tasks it may read", () => {
     expect(manifest.hosts).toEqual(["*.myshopify.com", "apps.shopify.com"]);
     expect(manifest.auth).toEqual({ header: "X-Shopify-Access-Token", prefix: "" });
     expect(manifest.scopes).toEqual(["projects:read"]);
-    expect(manifest.min_plugin_api).toBe("11.5");
+    expect(manifest.min_plugin_api).toBe("11.6");
   });
 
   it("names every endpoint, widget, connection, field, part, action and setting in four languages", () => {
@@ -105,6 +105,11 @@ describe("manifest", () => {
     });
     expect(connection(STORE).scope).toBe("static");
     expect(connection(ACCOUNT).scope).toBe("interactive");
+  });
+
+  it("lends the store's connection to the publisher's other plug-ins, and no member's account", () => {
+    expect(connection(STORE).lend).toBe(true);
+    expect(connection(ACCOUNT).lend).toBeUndefined();
   });
 
   it("asks for every write beside its read, and for nothing a customer's details need", () => {

@@ -9,7 +9,7 @@
     "widgets"
   ],
   "default_name": "Shopify",
-  "min_plugin_api": "11.5",
+  "min_plugin_api": "11.6",
   "availability": "beta",
   "hosts": [
     "*.myshopify.com",
@@ -68,6 +68,7 @@
     {
       "id": "store",
       "scope": "static",
+      "lend": true,
       "label": {
         "en": "Shopify store",
         "de": "Shopify-Shop",
@@ -220,6 +221,12 @@
         "write": "(\n  $state := function($payment, $fulfilment, $return) {(\n  $word := function($value) { $type($value) = \"string\" ? $lowercase($value) };\n  $f := $word($fulfilment);\n  $fulfilled := $f = \"partial\" ? \"partially_fulfilled\"\n    : $f in [\"restocked\", \"open\"] ? \"unfulfilled\"\n    : $f = \"pending_fulfillment\" ? \"in_progress\"\n    : $f;\n  $merge([\n    $word($payment) ? {\"payment\": $word($payment)},\n    $fulfilled ? {\"fulfilment\": $fulfilled},\n    $word($return) ? {\"return\": $word($return)}\n  ])\n)};\n  $ref := payload.admin_graphql_api_id;\n  $type($ref) = \"string\" and $type(payload.name) = \"string\" ? [{\n    \"target\": {\"holding\": {\"key\": \"shopify.orders\", \"value\": $ref}},\n    \"upsert\": {\"shopify.orders\": [{\"ref\": $ref, \"url\": \"https://\" & connection.domain & \"/admin/orders/\" & $split($ref, \"/\")[-1], \"text\": payload.name, \"state\": $state(payload.financial_status, payload.fulfillment_status ? payload.fulfillment_status : \"unfulfilled\", null)}]}\n  }]\n)"
       },
       {
+        "when": "headers.\"x-shopify-topic\" = \"orders/updated\" and $type(payload.admin_graphql_api_id) = \"string\"",
+        "emit": "plugin.beyonders-studio.shopify.order-updated",
+        "map": "(\n    $text := function($value) { $type($value) = \"string\" ? $value : null };\n    $items := payload.line_items[$type($) = \"object\"];\n    {\n      \"order_id\": payload.admin_graphql_api_id,\n      \"name\": $text(payload.name),\n      \"total\": $text(payload.current_total_price),\n      \"currency\": $text(payload.currency),\n      \"payment\": $text(payload.financial_status),\n      \"fulfilment\": $type(payload.fulfillment_status) = \"string\" ? payload.fulfillment_status : \"unfulfilled\",\n      \"placed_at\": $text(payload.created_at),\n      \"test\": payload.test = true,\n      \"items\": [$items.($type(title) = \"string\" ? title : \"\")],\n      \"quantities\": [$items.($type(quantity) = \"number\" ? quantity : 0)],\n      \"skus\": [$items.($type(sku) = \"string\" ? sku : \"\")]\n    }\n  )",
+        "write": "(\n  $state := function($payment, $fulfilment, $return) {(\n  $word := function($value) { $type($value) = \"string\" ? $lowercase($value) };\n  $f := $word($fulfilment);\n  $fulfilled := $f = \"partial\" ? \"partially_fulfilled\"\n    : $f in [\"restocked\", \"open\"] ? \"unfulfilled\"\n    : $f = \"pending_fulfillment\" ? \"in_progress\"\n    : $f;\n  $merge([\n    $word($payment) ? {\"payment\": $word($payment)},\n    $fulfilled ? {\"fulfilment\": $fulfilled},\n    $word($return) ? {\"return\": $word($return)}\n  ])\n)};\n  $ref := payload.admin_graphql_api_id;\n  $type($ref) = \"string\" and $type(payload.name) = \"string\" ? [{\n    \"target\": {\"holding\": {\"key\": \"shopify.orders\", \"value\": $ref}},\n    \"upsert\": {\"shopify.orders\": [{\"ref\": $ref, \"url\": \"https://\" & connection.domain & \"/admin/orders/\" & $split($ref, \"/\")[-1], \"text\": payload.name, \"state\": $state(payload.financial_status, payload.fulfillment_status ? payload.fulfillment_status : \"unfulfilled\", null)}]}\n  }]\n)"
+      },
+      {
         "when": "headers.\"x-shopify-topic\" = \"orders/paid\" and $type(payload.admin_graphql_api_id) = \"string\"",
         "emit": "plugin.beyonders-studio.shopify.order-paid",
         "map": "(\n    $text := function($value) { $type($value) = \"string\" ? $value : null };\n    $items := payload.line_items[$type($) = \"object\"];\n    {\n      \"order_id\": payload.admin_graphql_api_id,\n      \"name\": $text(payload.name),\n      \"total\": $text(payload.current_total_price),\n      \"currency\": $text(payload.currency),\n      \"payment\": $text(payload.financial_status),\n      \"fulfilment\": $type(payload.fulfillment_status) = \"string\" ? payload.fulfillment_status : \"unfulfilled\",\n      \"placed_at\": $text(payload.created_at),\n      \"test\": payload.test = true,\n      \"items\": [$items.($type(title) = \"string\" ? title : \"\")],\n      \"quantities\": [$items.($type(quantity) = \"number\" ? quantity : 0)],\n      \"skus\": [$items.($type(sku) = \"string\" ? sku : \"\")]\n    }\n  )",
@@ -267,10 +274,6 @@
         "when": "headers.\"x-shopify-topic\" = \"inventory_levels/update\" and $type(payload.location_id) = \"number\" and $type(payload.admin_graphql_api_id) = \"string\"",
         "emit": "plugin.beyonders-studio.shopify.stock-changed",
         "map": "(\n      $item := $substringAfter(payload.admin_graphql_api_id, \"inventory_item_id=\");\n      {\n        \"inventory_item_id\": $contains($item, /^[0-9]+$/) ? \"gid://shopify/InventoryItem/\" & $item,\n        \"location_id\": ($digits := $string(payload.location_id); $contains($digits, /^[0-9]+$/) ? \"gid://shopify/Location/\" & $digits),\n        \"available\": $type(payload.available) = \"number\" ? payload.available : null,\n        \"changed_at\": $type(payload.updated_at) = \"string\" ? payload.updated_at : null\n      }\n    )"
-      },
-      {
-        "when": "headers.\"x-shopify-topic\" = \"orders/updated\"",
-        "write": "(\n  $state := function($payment, $fulfilment, $return) {(\n  $word := function($value) { $type($value) = \"string\" ? $lowercase($value) };\n  $f := $word($fulfilment);\n  $fulfilled := $f = \"partial\" ? \"partially_fulfilled\"\n    : $f in [\"restocked\", \"open\"] ? \"unfulfilled\"\n    : $f = \"pending_fulfillment\" ? \"in_progress\"\n    : $f;\n  $merge([\n    $word($payment) ? {\"payment\": $word($payment)},\n    $fulfilled ? {\"fulfilment\": $fulfilled},\n    $word($return) ? {\"return\": $word($return)}\n  ])\n)};\n  $ref := payload.admin_graphql_api_id;\n  $type($ref) = \"string\" and $type(payload.name) = \"string\" ? [{\n    \"target\": {\"holding\": {\"key\": \"shopify.orders\", \"value\": $ref}},\n    \"upsert\": {\"shopify.orders\": [{\"ref\": $ref, \"url\": \"https://\" & connection.domain & \"/admin/orders/\" & $split($ref, \"/\")[-1], \"text\": payload.name, \"state\": $state(payload.financial_status, payload.fulfillment_status ? payload.fulfillment_status : \"unfulfilled\", null)}]}\n  }]\n)"
       },
       {
         "when": "headers.\"x-shopify-topic\" = \"app/uninstalled\"",
@@ -6747,6 +6750,138 @@
         "de": "Wenn der Shop eine neue Bestellung erhält, aus jedem Verkaufskanal.",
         "es": "Cuando la tienda recibe un pedido nuevo, desde cualquier canal de venta.",
         "fr": "Quand la boutique reçoit une nouvelle commande, depuis n'importe quel canal de vente."
+      },
+      "group": "orders",
+      "returns": [
+        {
+          "key": "order_id",
+          "type": "string"
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Order number",
+            "de": "Bestellnummer",
+            "es": "Número de pedido",
+            "fr": "Numéro de commande"
+          }
+        },
+        {
+          "key": "total",
+          "type": "string",
+          "label": {
+            "en": "Total",
+            "de": "Summe",
+            "es": "Total",
+            "fr": "Total"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "de": "Währung",
+            "es": "Moneda",
+            "fr": "Devise"
+          }
+        },
+        {
+          "key": "payment",
+          "type": "string",
+          "label": {
+            "en": "Payment",
+            "de": "Zahlung",
+            "es": "Pago",
+            "fr": "Paiement"
+          }
+        },
+        {
+          "key": "fulfilment",
+          "type": "string",
+          "label": {
+            "en": "Fulfilment",
+            "de": "Versand",
+            "es": "Preparación",
+            "fr": "Traitement"
+          }
+        },
+        {
+          "key": "placed_at",
+          "type": "datetime",
+          "label": {
+            "en": "Placed",
+            "de": "Aufgegeben",
+            "es": "Realizado",
+            "fr": "Passée"
+          }
+        },
+        {
+          "key": "test",
+          "type": "bool",
+          "label": {
+            "en": "Test order",
+            "de": "Testbestellung",
+            "es": "Pedido de prueba",
+            "fr": "Commande de test"
+          }
+        },
+        {
+          "key": "items",
+          "type": "string",
+          "label": {
+            "en": "Items",
+            "de": "Artikel",
+            "es": "Artículos",
+            "fr": "Articles"
+          },
+          "list": true
+        },
+        {
+          "key": "quantities",
+          "type": "int",
+          "label": {
+            "en": "Quantities",
+            "de": "Mengen",
+            "es": "Cantidades",
+            "fr": "Quantités"
+          },
+          "list": true
+        },
+        {
+          "key": "skus",
+          "type": "string",
+          "label": {
+            "en": "SKUs",
+            "de": "SKUs",
+            "es": "SKU",
+            "fr": "SKU"
+          },
+          "list": true
+        }
+      ],
+      "identity": {
+        "kind": "order",
+        "key": [
+          "order_id"
+        ]
+      }
+    },
+    {
+      "id": "plugin.beyonders-studio.shopify.order-updated",
+      "direction": "emit",
+      "label": {
+        "en": "An order changed",
+        "de": "Eine Bestellung wurde geändert",
+        "es": "Cambió un pedido",
+        "fr": "Une commande a changé"
+      },
+      "description": {
+        "en": "When anything about an order changes: its items, payment, fulfilment, notes or tags.",
+        "de": "Wenn sich etwas an einer Bestellung ändert: Artikel, Zahlung, Versand, Notizen oder Tags.",
+        "es": "Cuando cambia algo de un pedido: sus artículos, el pago, la preparación, las notas o las etiquetas.",
+        "fr": "Quand quelque chose change dans une commande : ses articles, le paiement, le traitement, les notes ou les étiquettes."
       },
       "group": "orders",
       "returns": [

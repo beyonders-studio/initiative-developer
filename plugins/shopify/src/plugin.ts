@@ -88,9 +88,8 @@ export default definePlugin({
   uid: LISTING_UID,
   name: "Shopify",
   // The oldest plug-in API contract this runs on: the newest any of it needs.
-  // A flow at the store's own address, filled from the install's settings, and
-  // webhooks routed by a header are 11.5's.
-  minPluginApi: "11.5",
+  // A connection lent to the publisher's other plug-ins is 11.6's.
+  minPluginApi: "11.6",
   // Until the Initiative app is listed on the Shopify App Store, only the
   // communities a deployment's owner picks can install it.
   availability: "beta",
@@ -147,9 +146,11 @@ export default definePlugin({
     // name, keeps the store's offline token, which lasts an hour and is
     // renewed with a refresh token, and keeps the connection only if it
     // reached that store with every scope granted. It checks every 15 minutes
-    // that the store still has the app.
+    // that the store still has the app. The publisher's other plug-ins may
+    // use it once the community allows them to.
     [STORE]: {
       scope: "static",
+      lend: true,
       label: text("Shopify store", "Shopify-Shop", "Tienda de Shopify", "Boutique Shopify"),
       fields: [
         {
@@ -476,10 +477,10 @@ export default definePlugin({
     ].join("\n"),
     avatar: "assets/avatar.png",
     images: [],
-    version: "1.0.1",
-    // The oldest Initiative that runs a flow at a store's own address and
-    // routes a webhook by a header; an older one refuses this manifest.
-    minAppVersion: "0.83.0",
-    releaseNotes: "In beta: only the communities a server's operator picks can install it. A Store dashboard, orders on tasks, and a store's catalog, content, metadata and stock in automations.",
+    version: "1.1.0",
+    // The oldest Initiative that lends a connection; an older one refuses
+    // this manifest.
+    minAppVersion: "0.84.0",
+    releaseNotes: "An order changing is announced, and our other plug-ins can use the store's connection once a community allows them to. Needs Initiative 0.84.0.",
   },
 });
