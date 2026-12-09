@@ -1,0 +1,84 @@
+name: Plug-ins
+
+# Each plug-in under plugins/: typechecked, tested, and its committed manifest
+# checked against what its definition builds. A pull request checks the
+# plug-ins it changes, or all of them when it changes a registry source or this
+# workflow; a push to main checks all of them. A new plug-in needs nothing
+# added here. The plug-ins are declarative: Initiative runs each from its
+# manifest, so there is no image to build.
+
+on:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - "registry/sources/**"
+      - ".github/workflows/plugins.yml"
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - ".github/workflows/plugins.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  which:
+    name: Which plug-ins
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plugins: ${{ steps.list.outputs.plugins }}
+    steps:
+      # The whole history: a pull request is compared with its base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List the plug-ins to check
+        id: list
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          all=$(for file in plugins/*/package.json; do basename "$(dirname "$file")"; done | sort)
+          list=$all
+          if [[ "$EVENT" == pull_request ]]; then
+            changed=$(git diff --name-only "origin/$BASE...HEAD")
+            if ! grep -qE '^(registry/sources/|\.github/workflows/plugins\.yml$)' <<<"$changed"; then
+              # The changed plug-ins that are still here.
+              list=$(comm -12 <(echo "$all") <(sed -n 's#^plugins/\([^/]*\)/.*#\1#p' <<<"$changed" | sort -u))
+            fi
+          fi
+          plugins=$(jq -cnR '[inputs | select(length > 0)]' <<<"$list")
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+          echo "Checking: $plugins"
+
+  check:
+    name: ${{ matrix.plugin }}
+    needs: which
+    if: needs.which.outputs.plugins != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.which.outputs.plugins) }}
+    defaults:
+      run:
+        working-directory: plugins/${{ matrix.plugin }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: plugins/${{ matrix.plugin }}/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # manifest.json is what the plug-in's definition builds, and it validates.
+      - run: npm run manifest:check
