@@ -61,16 +61,16 @@ The plug-in is built on [initiative-plugin-sdk](https://github.com/beyonders-stu
 `src/plugin.ts` declares everything it does.
 
 ```sh
-npm install
-npm run typecheck
-npm test
-npm run manifest         # rebuild manifest.json from src/plugin.ts, widgets bundled
-npm run manifest:check   # CI: fail if manifest.json is stale
-npm run listing          # at a release: manifest.json and the registry source
+pnpm install
+pnpm run typecheck
+pnpm test
+pnpm run manifest        # rebuild manifest.json from src/plugin.ts, widgets bundled
+pnpm run manifest:check  # CI: fail if manifest.json is stale
+pnpm run listing         # at a release: manifest.json and the registry source
 ```
 
 It needs an Initiative serving plug-in API 11.6 (Initiative 0.84.0).
-`npm run listing` writes its registry source under
+`pnpm run listing` writes its registry source under
 `registry/sources/beyonders-studio/VMKDKVZJYVEWYS/`, which publishes it once
 merged.
 

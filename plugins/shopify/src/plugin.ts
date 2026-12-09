@@ -2,7 +2,7 @@
  * The plug-in, declared once: the Shopify connections Initiative runs for it,
  * the calls Initiative makes to the store for each endpoint and how it
  * reshapes the answers, what the store's webhooks announce, its widgets and
- * dashboard, and its registry listing. `npm run manifest` builds
+ * dashboard, and its registry listing. `pnpm run manifest` builds
  * `manifest.json` and the registry source from it.
  *
  * Nothing of the plug-in runs anywhere: Initiative makes every call itself.

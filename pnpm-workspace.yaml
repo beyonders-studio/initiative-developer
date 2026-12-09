@@ -1,0 +1,9 @@
+# Each plug-in under plugins/ is a package of the workspace, with one lockfile
+# for all of them.
+packages:
+  - plugins/*
+
+# Dependencies whose install scripts may run. esbuild links its native binary
+# in one.
+allowBuilds:
+  esbuild: true

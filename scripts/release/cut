@@ -10,8 +10,8 @@
 # Usage: scripts/release/cut <plug-in> patch|minor|major|<x.y.z> [--dry-run]
 #
 # Actions → Release runs it as the release app. Run by hand it needs a clean
-# tree, gh signed in and the plug-in's npm ci, and it returns to the branch it
-# started on.
+# tree, gh signed in and the workspace installed (pnpm install), and it returns
+# to the branch it started on.
 
 set -euo pipefail
 
@@ -75,11 +75,14 @@ start=$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)
 git switch --quiet -c "$branch" "$base"
 trap 'echo "Stopped on $branch, which is not pushed. Leave it with: git switch -f $start && git branch -D $branch" >&2' ERR
 
-(cd "$dir" && npm version "$version" --no-git-tag-version >/dev/null)
+# The workspace's lockfile holds no package's own version, so this is all.
+node -e 'const fs = require("fs"); const [file, version] = process.argv.slice(1);
+const pkg = JSON.parse(fs.readFileSync(file, "utf8")); pkg.version = version;
+fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);' "$dir/package.json" "$version"
 awk -v heading="## [$version]" '{ print } /^## \[Unreleased\]$/ && !done { print ""; print heading; done = 1 }' \
   "$dir/CHANGELOG.md" >"$dir/CHANGELOG.md.new"
 mv "$dir/CHANGELOG.md.new" "$dir/CHANGELOG.md"
-(cd "$dir" && npm run --silent manifest && npm run --silent listing)
+(cd "$dir" && pnpm run --silent manifest && pnpm run --silent listing)
 
 git add -A "$dir" registry/sources
 git commit --quiet -m "Release the $name plug-in as $version"
@@ -88,7 +91,7 @@ trap - ERR
 
 body="Releases the $name plug-in $version (it was $current). Once this merges, plugin-releases.yml tags it \`$tag\` and publishes its GitHub Release.
 
-Before it merges, on this branch: \`releaseNotes\` in \`$dir/src/plugin.ts\` says what this version brings (it says the last one's until changed), and \`minAppVersion\` the oldest Initiative it runs on. After changing either, run \`npm run manifest && npm run listing\` in \`$dir\`.
+Before it merges, on this branch: \`releaseNotes\` in \`$dir/src/plugin.ts\` says what this version brings (it says the last one's until changed), and \`minAppVersion\` the oldest Initiative it runs on. After changing either, run \`pnpm run manifest && pnpm run listing\` in \`$dir\`.
 
 ## [$version]
 $notes"

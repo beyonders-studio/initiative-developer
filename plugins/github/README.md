@@ -269,17 +269,17 @@ and a [JSONata](https://jsonata.org) mapping of the answer; the tests run them
 against GitHub's recorded answers in `test/fixtures/`.
 
 ```sh
-npm install
-npm run typecheck
-npm test
-npm run manifest         # rebuild manifest.json from src/plugin.ts, widgets bundled
-npm run manifest:check   # CI: fail if manifest.json is stale
-npm run listing          # at a release: manifest.json and the registry source
+pnpm install
+pnpm run typecheck
+pnpm test
+pnpm run manifest        # rebuild manifest.json from src/plugin.ts, widgets bundled
+pnpm run manifest:check  # CI: fail if manifest.json is stale
+pnpm run listing         # at a release: manifest.json and the registry source
 ```
 
-`npm run listing` writes the plug-in's registry source under
+`pnpm run listing` writes the plug-in's registry source under
 `registry/sources/beyonders-studio/<uid>/`: the listing, this version's manifest and
-`assets/avatar.png`. It writes it only while the listing in `src/plugin.ts` names
-the version in `package.json`, so run it once the release has bumped both.
+`assets/avatar.png`, at the version in `package.json`, which the listing takes;
+`scripts/release/cut` runs it at a release.
 
 MIT licensed.

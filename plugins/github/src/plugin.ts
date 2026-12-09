@@ -2,7 +2,7 @@
  * The plug-in, declared once: the GitHub connections Initiative runs for it, the
  * calls Initiative makes to GitHub for each endpoint and how it reshapes the
  * answers, what GitHub's deliveries announce, its widgets and dashboard, and
- * its registry listing. `npm run manifest` builds `manifest.json` and the
+ * its registry listing. `pnpm run manifest` builds `manifest.json` and the
  * registry source from it.
  *
  * Nothing of the plug-in runs anywhere: Initiative makes every call itself.

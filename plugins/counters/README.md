@@ -30,16 +30,16 @@ uses for its built-in Counters.
 ## Building it
 
 ```sh
-npm install
-npm run typecheck
-npm test                 # the actions' writes, run on sample counters
-npm run manifest         # writes manifest.json from src/plugin.ts
-npm run manifest:check   # fails when manifest.json is out of date or invalid
+pnpm install
+pnpm run typecheck
+pnpm test                # the actions' writes, run on sample counters
+pnpm run manifest        # writes manifest.json from src/plugin.ts
+pnpm run manifest:check  # fails when manifest.json is out of date or invalid
 ```
 
 It is built on initiative-plugin-sdk's main branch, the first with tool
 plug-ins, and needs an Initiative serving plug-in API 11.1 (Initiative 0.80.0).
-`npm run listing` writes its registry source under
+`pnpm run listing` writes its registry source under
 `registry/sources/beyonders-studio/TSJVTCM0S7GV2X/`, which publishes it once
 merged.
 

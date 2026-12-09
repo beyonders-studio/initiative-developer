@@ -1,7 +1,7 @@
 /**
  * Counters, as a tool plug-in: the tool Initiative has built in today, declared
- * so Initiative can build it from this manifest instead. `npm run manifest`
- * builds `manifest.json` from it, and `npm run listing` the registry source.
+ * so Initiative can build it from this manifest instead. `pnpm run manifest`
+ * builds `manifest.json` from it, and `pnpm run listing` the registry source.
  *
  * Nothing of the plug-in runs anywhere. It declares a counter group's rows and
  * the counters under them, with the columns Initiative's own `counter_groups`

@@ -9,6 +9,8 @@ Where Initiative's plug-ins are built and published.
   trusts have signed, and can tell a stale catalogue from a current one.
 - **`plugins/`** holds the plug-ins we publish, built on
   [initiative-plugin-sdk](https://github.com/beyonders-studio/initiative-plugin-sdk).
+  They are one pnpm workspace: `pnpm install` at the root installs every
+  plug-in from one lockfile.
 
 A listing is added by a pull request that adds its source under
 `registry/sources/<publisher>/<listing>/`. Merging it publishes it.
