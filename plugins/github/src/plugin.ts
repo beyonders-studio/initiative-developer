@@ -29,6 +29,8 @@ import { listAlerts } from "./endpoints/security.js";
 import { API, quote, rest, WEB } from "./endpoints/support.js";
 import { ACTIONS, FIELDS, HELP, LINK_EVENTS, PARTS, SCHEDULES, SETTINGS } from "./linking.js";
 import { ACCOUNT, DASHBOARD_UID, DELIVERY_DASHBOARD_UID, LISTING_UID, PUBLIC_ID, READ, text, WORKSPACE, WRITE } from "./vocabulary.js";
+// The plug-in's version is its package.json's, the one place a release moves it.
+import pkg from "../package.json" with { type: "json" };
 
 /**
  * The permissions the GitHub App registration asks for. Initiative shows them
@@ -848,7 +850,7 @@ export default definePlugin({
         alt: "A task with its GitHub section: two linked pull requests, one open and one merged, each approved and passing its checks, and the task's branch.",
       },
     ],
-    version: "9.2.0",
+    version: pkg.version,
     // The oldest Initiative that runs a plug-in's calls to GitHub itself, and an
     // after_connect in steps; an older one refuses this manifest.
     minAppVersion: "0.75.0",
