@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Cuts a plug-in's release from origin/main: a branch,
+# release/<plug-in>-plugin-v<version>, that moves the version in
+# plugins/<plug-in>/package.json (the one place it is kept), names the
+# changelog's [Unreleased] section for it, and rebuilds the manifest and the
+# registry source, which take the version from there; then its pull request
+# into main. Once that merges, plugin-releases.yml tags it
+# <plug-in>-plugin-v<version> and publishes its GitHub Release.
+#
+# Usage: scripts/release/cut <plug-in> patch|minor|major|<x.y.z> [--dry-run]
+#
+# Actions → Release runs it as the release app. Run by hand it needs a clean
+# tree, gh signed in and the workspace installed (pnpm install), and it returns
+# to the branch it started on.
+
+set -euo pipefail
+
+usage() {
+  sed -n '10p' "$0" | sed 's/^# //' >&2
+  exit 2
+}
+die() {
+  echo "$*" >&2
+  exit 1
+}
+
+[[ $# -eq 2 || ($# -eq 3 && "${3:-}" == "--dry-run") ]] || usage
+plugin=$1
+bump=$2
+dry_run=${3:+true}
+
+cd "$(git rev-parse --show-toplevel)"
+dir="plugins/$plugin"
+base=origin/main
+json() { node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8"))[process.argv[1]]))' "$1"; }
+
+[[ "$plugin" =~ ^[a-z0-9-]+$ && -f "$dir/package.json" && -f "$dir/CHANGELOG.md" ]] \
+  || die "$dir has no package.json and CHANGELOG.md to release."
+git fetch --quiet --tags origin main
+
+current=$(git show "$base:$dir/package.json" | json version)
+name=$(git show "$base:$dir/manifest.json" | json default_name)
+[[ "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "$dir/package.json's version is '$current', not <major>.<minor>.<patch>."
+case "$bump" in
+  patch) version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))" ;;
+  minor) version="${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1)).0" ;;
+  major) version="$((BASH_REMATCH[1] + 1)).0.0" ;;
+  *)
+    [[ "$bump" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || usage
+    version=$bump
+    ;;
+esac
+if [[ "$version" == "$current" || "$(printf '%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" ]]; then
+  die "$plugin is at $current; $version would not be newer."
+fi
+
+notes=$(git show "$base:$dir/CHANGELOG.md" | awk '/^## \[Unreleased\]$/ { f = 1; next } /^## \[/ { f = 0 } f')
+grep -q '^- ' <<<"$notes" || die "$dir/CHANGELOG.md has no entry under [Unreleased] to release."
+
+tag="$plugin-plugin-v$version"
+branch="release/$tag"
+if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+  die "$tag is already released."
+fi
+if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+  die "$branch is already on origin: merge or close its pull request first."
+fi
+
+echo "The $name plug-in $current → $version, from $base at $(git rev-parse --short "$base"), on $branch."
+echo "$notes"
+[[ -z "$dry_run" ]] || exit 0
+
+[[ -z "$(git status --porcelain)" ]] || die "The working tree has changes: commit or stash them first."
+start=$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)
+git switch --quiet -c "$branch" "$base"
+trap 'echo "Stopped on $branch, which is not pushed. Leave it with: git switch -f $start && git branch -D $branch" >&2' ERR
+
+# The workspace's lockfile holds no package's own version, so this is all.
+node -e 'const fs = require("fs"); const [file, version] = process.argv.slice(1);
+const pkg = JSON.parse(fs.readFileSync(file, "utf8")); pkg.version = version;
+fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");' "$dir/package.json" "$version"
+awk -v heading="## [$version]" '{ print } /^## \[Unreleased\]$/ && !done { print ""; print heading; done = 1 }' \
+  "$dir/CHANGELOG.md" >"$dir/CHANGELOG.md.new"
+mv "$dir/CHANGELOG.md.new" "$dir/CHANGELOG.md"
+(cd "$dir" && pnpm run --silent manifest && pnpm run --silent listing)
+
+git add -A "$dir" registry/sources
+git commit --quiet -m "Release the $name plug-in as $version"
+git push --quiet -u origin "$branch"
+trap - ERR
+
+body="Releases the $name plug-in $version (it was $current). Once this merges, plugin-releases.yml tags it \`$tag\` and publishes its GitHub Release.
+
+Before it merges, on this branch: \`releaseNotes\` in \`$dir/src/plugin.ts\` says what this version brings (it says the last one's until changed), and \`minAppVersion\` the oldest Initiative it runs on. After changing either, run \`pnpm run manifest && pnpm run listing\` in \`$dir\`.
+
+## [$version]
+$notes"
+if ! url=$(gh pr create --base main --head "$branch" --title "Release the $name plug-in as $version" --body "$body"); then
+  # Gone from origin, so cutting the release again is not refused.
+  git push --quiet origin --delete "$branch"
+  die "The pull request did not open, so $branch is deleted from origin."
+fi
+git checkout --quiet "$start"
+echo "$url"

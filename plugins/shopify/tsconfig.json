@@ -11,6 +11,7 @@
     "outDir": "dist",
     "rootDir": ".",
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },

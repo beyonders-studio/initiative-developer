@@ -1,7 +1,7 @@
 /**
  * Counters, as a tool plug-in: the tool Initiative has built in today, declared
- * so Initiative can build it from this manifest instead. `npm run manifest`
- * builds `manifest.json` from it, and `npm run listing` the registry source.
+ * so Initiative can build it from this manifest instead. `pnpm run manifest`
+ * builds `manifest.json` from it, and `pnpm run listing` the registry source.
  *
  * Nothing of the plug-in runs anywhere. It declares a counter group's rows and
  * the counters under them, with the columns Initiative's own `counter_groups`
@@ -19,6 +19,8 @@ import {
   type Tool,
   type ToolDisplayFrom,
 } from "initiative-plugin-sdk/manifest";
+// The plug-in's version is its package.json's, the one place a release moves it.
+import pkg from "../package.json" with { type: "json" };
 
 /** A layout's part drawing one field. */
 const field = (key: string): LayoutCardField => ({ type: "field", props: { field: key } });
@@ -274,7 +276,7 @@ export default definePlugin({
         alt: "A counter full screen: its count, 38, large in the middle, with wide minus and plus buttons along the bottom.",
       },
     ],
-    version: "1.2.0",
+    version: pkg.version,
     // The first Initiative that builds a tool from a tool plug-in, and a
     // tool plug-in's dashboards.
     minAppVersion: "0.80.0",

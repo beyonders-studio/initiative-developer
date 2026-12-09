@@ -2,7 +2,7 @@
  * The plug-in, declared once: the Shopify connections Initiative runs for it,
  * the calls Initiative makes to the store for each endpoint and how it
  * reshapes the answers, what the store's webhooks announce, its widgets and
- * dashboard, and its registry listing. `npm run manifest` builds
+ * dashboard, and its registry listing. `pnpm run manifest` builds
  * `manifest.json` and the registry source from it.
  *
  * Nothing of the plug-in runs anywhere: Initiative makes every call itself.
@@ -57,6 +57,8 @@ import { adminAt, graphql } from "./endpoints/support.js";
 import { ACTIONS, FIELDS, HELP, LINK_EVENTS, PARTS, SCHEDULES, SETTINGS, topic } from "./linking.js";
 import { MISSING_SCOPE, SCOPES } from "./scopes.js";
 import { ACCOUNT, DASHBOARD_UID, LISTING_UID, PUBLIC_ID, READ, SHOP, STORE, text, WRITE } from "./vocabulary.js";
+// The plug-in's version is its package.json's, the one place a release moves it.
+import pkg from "../package.json" with { type: "json" };
 
 /** The store the install's setting names, at its own address. */
 const STORE_HOST = `{settings.${SHOP}}.myshopify.com`;
@@ -477,7 +479,7 @@ export default definePlugin({
     ].join("\n"),
     avatar: "assets/avatar.png",
     images: [],
-    version: "1.1.0",
+    version: pkg.version,
     // The oldest Initiative that lends a connection; an older one refuses
     // this manifest.
     minAppVersion: "0.84.0",
