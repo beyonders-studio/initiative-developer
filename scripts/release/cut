@@ -78,7 +78,7 @@ trap 'echo "Stopped on $branch, which is not pushed. Leave it with: git switch -
 # The workspace's lockfile holds no package's own version, so this is all.
 node -e 'const fs = require("fs"); const [file, version] = process.argv.slice(1);
 const pkg = JSON.parse(fs.readFileSync(file, "utf8")); pkg.version = version;
-fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);' "$dir/package.json" "$version"
+fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");' "$dir/package.json" "$version"
 awk -v heading="## [$version]" '{ print } /^## \[Unreleased\]$/ && !done { print ""; print heading; done = 1 }' \
   "$dir/CHANGELOG.md" >"$dir/CHANGELOG.md.new"
 mv "$dir/CHANGELOG.md.new" "$dir/CHANGELOG.md"
