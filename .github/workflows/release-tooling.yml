@@ -1,0 +1,27 @@
+name: Release tooling
+
+# scripts/release/cut, as Actions → Release runs it, in a throwaway repository.
+
+on:
+  pull_request:
+    paths:
+      - "scripts/release/**"
+      - ".github/workflows/release-tooling.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/release/**"
+      - ".github/workflows/release-tooling.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/release/cut_test.sh

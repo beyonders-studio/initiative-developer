@@ -13,8 +13,14 @@ Where Initiative's plug-ins are built and published.
 A listing is added by a pull request that adds its source under
 `registry/sources/<publisher>/<listing>/`. Merging it publishes it.
 
-Each plug-in is released on its own. Merging the pull request that bumps a
-plug-in's version publishes a GitHub Release tagged
-`<folder>-plugin-v<version>`, with that version's changelog section.
+Each plug-in is released on its own, at the version in its `package.json`:
+its definition, manifest and registry listing take the version from there.
+**Actions → Release** (or `scripts/release/cut <folder> patch|minor|major`,
+with `--dry-run` to preview) opens a plug-in's release pull request: its
+version moved, its changelog's `[Unreleased]` section named for it, and its
+manifest and registry source rebuilt. Merging it publishes a GitHub Release
+tagged `<folder>-plugin-v<version>`, with that version's changelog section.
+A new plug-in needs a folder under `plugins/` and nothing else: CI
+(`plugins.yml`) and releases find it there.
 
 MIT licensed.
