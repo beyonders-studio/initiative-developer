@@ -1,6 +1,6 @@
 {
   "name": "initiative-shopify",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "A Shopify store in an Initiative community: its orders on tasks, its figures on a dashboard, and its products, collections, blogs, images and metadata in automations.",
   "license": "MIT",

@@ -77,6 +77,7 @@ export const WRITE = {
 
 export const EMIT = {
   orderPlaced: "order-placed",
+  orderUpdated: "order-updated",
   orderPaid: "order-paid",
   orderFulfilled: "order-fulfilled",
   orderCancelled: "order-cancelled",

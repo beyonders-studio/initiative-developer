@@ -57,8 +57,6 @@ export const RETURN_REQUESTED = `(
 
 /** What Shopify's webhooks change of the links beside the ones that announce something. */
 export const LINK_EVENTS = [
-  // Any other change to an order.
-  { when: topic("orders/updated"), write: REFRESH_ORDER },
   // The store uninstalled the app: every task holding the store forgets its orders.
   {
     when: topic("app/uninstalled"),

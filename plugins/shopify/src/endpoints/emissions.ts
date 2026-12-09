@@ -115,6 +115,19 @@ export const ANNOUNCEMENTS = {
       )
     ),
   },
+  // Any change to an order: its items, payment, fulfilment, notes or tags.
+  [EMIT.orderUpdated]: {
+    ...orderEvent("orders/updated"),
+    declaration: orderDeclaration(
+      text("An order changed", "Eine Bestellung wurde geändert", "Cambió un pedido", "Une commande a changé"),
+      text(
+        "When anything about an order changes: its items, payment, fulfilment, notes or tags.",
+        "Wenn sich etwas an einer Bestellung ändert: Artikel, Zahlung, Versand, Notizen oder Tags.",
+        "Cuando cambia algo de un pedido: sus artículos, el pago, la preparación, las notas o las etiquetas.",
+        "Quand quelque chose change dans une commande : ses articles, le paiement, le traitement, les notes ou les étiquettes."
+      )
+    ),
+  },
   [EMIT.orderPaid]: {
     ...orderEvent("orders/paid"),
     declaration: orderDeclaration(

@@ -92,8 +92,11 @@ describe("orders", () => {
     expect(run.writes?.[0].upsert?.[FIELD.orders][0].state).toEqual({ payment: "paid", fulfilment: "partially_fulfilled" });
   });
 
-  it("refreshes an order's links on any other change, announcing nothing", async () => {
-    expect(await deliver("orders/updated", ORDER)).toEqual({ writes: [LINK_REFRESH] });
+  it("announces any other change to an order, and refreshes its links", async () => {
+    expect(await deliver("orders/updated", ORDER)).toMatchObject({
+      event: { emit: EMIT.orderUpdated, payload: { order_id: ORDER.admin_graphql_api_id, name: "#9999" } },
+      writes: [LINK_REFRESH],
+    });
   });
 
   it("announces a refund with the items refunded", async () => {
