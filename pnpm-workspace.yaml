@@ -7,3 +7,8 @@ packages:
 # in one.
 allowBuilds:
   esbuild: true
+
+# pnpm holds back a version published less than a day ago. Our own SDK is
+# taken as soon as we publish it; every other package still waits.
+minimumReleaseAgeExclude:
+  - initiative-plugin-sdk
