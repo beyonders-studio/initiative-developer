@@ -169,8 +169,8 @@ importers:
   plugins/counters:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.4.1
-        version: 11.4.1(esbuild@0.28.2)
+        specifier: 11.6.0
+        version: 11.6.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -188,8 +188,8 @@ importers:
   plugins/github:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.4.1
-        version: 11.4.1(esbuild@0.28.2)
+        specifier: 11.6.0
+        version: 11.6.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -693,16 +693,6 @@ packages:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
-
-  initiative-plugin-sdk@11.4.1:
-    resolution: {integrity: sha512-1gR80U89R0R6t8JAZz0EmGiJSlH4RfykMKrdaT0jMWqq6uoLoQZH8tL/NaOFgKWZXH3ZmxKPSmUAwZ0cVaOu1A==}
-    engines: {node: '>=20'}
-    hasBin: true
-    peerDependencies:
-      esbuild: '>=0.25.0'
-    peerDependenciesMeta:
-      esbuild:
-        optional: true
 
   initiative-plugin-sdk@11.6.0:
     resolution: {integrity: sha512-JKsgh04YZCdPLRoAzU5uU0zWEHicJRHfNNOpPh2Ii54hKd7CvHDDwc1EUoLL7buVM1KEtiyg3jv6fPEZj37bwg==}
@@ -1236,13 +1226,6 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
-
-  initiative-plugin-sdk@11.4.1(esbuild@0.28.2):
-    dependencies:
-      ajv: 8.20.0
-      jsonata: 2.3.2
-    optionalDependencies:
-      esbuild: 0.28.2
 
   initiative-plugin-sdk@11.6.0(esbuild@0.28.2):
     dependencies:
