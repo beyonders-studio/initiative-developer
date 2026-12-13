@@ -92,9 +92,6 @@ export default definePlugin({
   // The oldest plug-in API contract this runs on: the newest any of it needs.
   // A connection lent to the publisher's other plug-ins is 11.6's.
   minPluginApi: "11.6",
-  // Until the Initiative app is listed on the Shopify App Store, only the
-  // communities a deployment's owner picks can install it.
-  availability: "beta",
   hosts: ["*.myshopify.com", "apps.shopify.com"],
   // Shopify takes the token in its own header, bare.
   auth: { header: "X-Shopify-Access-Token", prefix: "" },
@@ -483,6 +480,6 @@ export default definePlugin({
     // The oldest Initiative that lends a connection; an older one refuses
     // this manifest.
     minAppVersion: "0.84.0",
-    releaseNotes: "An order changing is announced, and our other plug-ins can use the store's connection once a community allows them to. Needs Initiative 0.84.0.",
+    releaseNotes: "Out of beta: every community can find and install it. Needs Initiative 0.84.0.",
   },
 });

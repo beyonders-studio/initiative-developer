@@ -10,7 +10,6 @@
   ],
   "default_name": "Shopify",
   "min_plugin_api": "11.6",
-  "availability": "beta",
   "hosts": [
     "*.myshopify.com",
     "apps.shopify.com"

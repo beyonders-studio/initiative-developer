@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.1]
+
+### Changed
+
+- Out of beta: every community can find and install it.
+
 ## [1.1.0]
 
 Built for Initiative 0.84.0 and plug-in API 11.6.

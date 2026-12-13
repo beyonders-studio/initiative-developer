@@ -30,10 +30,6 @@ access the store granted this app.
 
 ## Installing it
 
-It is in beta: on each server, only the communities its operator picks, under
-**Settings → Platform → Integrations → Plug-in services** on the Shopify
-plug-in's registration, can find and install it.
-
 On Initiative's cloud, install **Shopify** from Initiative's marketplace, or
 Initiative from the Shopify App Store, and connect the store. Nothing else is
 needed.
