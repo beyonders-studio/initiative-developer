@@ -169,8 +169,8 @@ importers:
   plugins/counters:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.6.0
-        version: 11.6.0(esbuild@0.28.2)
+        specifier: 11.7.0
+        version: 11.7.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -188,8 +188,8 @@ importers:
   plugins/github:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.6.0
-        version: 11.6.0(esbuild@0.28.2)
+        specifier: 11.7.0
+        version: 11.7.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -207,8 +207,8 @@ importers:
   plugins/shopify:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.6.0
-        version: 11.6.0(esbuild@0.28.2)
+        specifier: 11.7.0
+        version: 11.7.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -694,8 +694,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  initiative-plugin-sdk@11.6.0:
-    resolution: {integrity: sha512-JKsgh04YZCdPLRoAzU5uU0zWEHicJRHfNNOpPh2Ii54hKd7CvHDDwc1EUoLL7buVM1KEtiyg3jv6fPEZj37bwg==}
+  initiative-plugin-sdk@11.7.0:
+    resolution: {integrity: sha512-F8Y9frEZ47UvE+4Q0huO2/xcfX+fnEEkgaNcCGdGZ3HvtRpodlSYKFBvznSwUEIBnN6OtosuRGF9ezGGEb/T1g==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -1227,7 +1227,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  initiative-plugin-sdk@11.6.0(esbuild@0.28.2):
+  initiative-plugin-sdk@11.7.0(esbuild@0.28.2):
     dependencies:
       ajv: 8.20.0
       jsonata: 2.3.2
