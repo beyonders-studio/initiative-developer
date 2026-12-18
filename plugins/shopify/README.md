@@ -65,7 +65,7 @@ pnpm run manifest:check  # CI: fail if manifest.json is stale
 pnpm run listing         # at a release: manifest.json and the registry source
 ```
 
-It needs an Initiative serving plug-in API 11.6 (Initiative 0.84.0).
+It needs an Initiative serving plug-in API 12.0 (Initiative 0.85.0).
 `pnpm run listing` writes its registry source under
 `registry/sources/beyonders-studio/VMKDKVZJYVEWYS/`, which publishes it once
 merged.

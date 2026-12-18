@@ -191,10 +191,10 @@ export default definePlugin({
   publicId: PUBLIC_ID,
   uid: LISTING_UID,
   name: "GitHub",
-  // The oldest plug-in API contract this runs on: the newest any of it needs.
-  // Answering a connection with accounts to pick from is 11.3's. A deployment
-  // serving another major, or an older minor, refuses it.
-  minPluginApi: "11.3",
+  // The oldest plug-in API contract this runs on: 12.0, the major of the SDK
+  // it is built on. A deployment serving another major, or an older minor,
+  // refuses it.
+  minPluginApi: "12.0",
   hosts: ["api.github.com"],
   // The plug-in keeps its links on tasks, which Initiative allows on the
   // tasks the install can read.
@@ -855,6 +855,6 @@ export default definePlugin({
     // after_connect in steps; an older one refuses this manifest.
     minAppVersion: "0.75.0",
     releaseNotes:
-      "A Delivery dashboard for a repository: release frequency, lead time, patch releases, and the merged pull requests waiting to ship, with the two reads behind them. Needs an Initiative serving plug-in API 11.3 (Initiative 0.81.0); an older one refuses to install it.",
+      "Built on initiative-plugin-sdk 12.0. Needs an Initiative serving plug-in API 12.0 (Initiative 0.85.0); an older one refuses to install it.",
   },
 });

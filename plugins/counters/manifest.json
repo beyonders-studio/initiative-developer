@@ -618,7 +618,7 @@
     "tool"
   ],
   "default_name": "Counters",
-  "min_plugin_api": "11.3",
+  "min_plugin_api": "12.0",
   "dashboards": [
     {
       "uid": "8V57MMR212TEY5",

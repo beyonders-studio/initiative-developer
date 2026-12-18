@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [10.0.0]
+
+Built for Initiative 0.85.0 and plug-in API 12.0.
+
+### Changed
+
+- Built on initiative-plugin-sdk 12.0.0, and needs plug-in API 12.0 (Initiative 0.85.0).
+
 ## [9.2.0]
 
 Built for Initiative 0.81.0. A *Delivery* dashboard shows how a repository
