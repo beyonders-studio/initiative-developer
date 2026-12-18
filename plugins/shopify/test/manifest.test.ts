@@ -43,7 +43,7 @@ describe("manifest", () => {
     expect(manifest.hosts).toEqual(["*.myshopify.com", "apps.shopify.com"]);
     expect(manifest.auth).toEqual({ header: "X-Shopify-Access-Token", prefix: "" });
     expect(manifest.scopes).toEqual(["projects:read"]);
-    expect(manifest.min_plugin_api).toBe("11.6");
+    expect(manifest.min_plugin_api).toBe("12.0");
   });
 
   it("names every endpoint, widget, connection, field, part, action and setting in four languages", () => {

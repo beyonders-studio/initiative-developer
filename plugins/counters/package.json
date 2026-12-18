@@ -1,6 +1,6 @@
 {
   "name": "initiative-counters",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Counters as a tool plug-in: groups of named numbers a community steps, bounds and resets, declared for Initiative to build.",
   "license": "MIT",
@@ -23,6 +23,6 @@
     "vitest": "^5.0.1"
   },
   "dependencies": {
-    "initiative-plugin-sdk": "11.7.0"
+    "initiative-plugin-sdk": "12.0.0"
   }
 }

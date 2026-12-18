@@ -169,8 +169,8 @@ importers:
   plugins/counters:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.7.0
-        version: 11.7.0(esbuild@0.28.2)
+        specifier: 12.0.0
+        version: 12.0.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -188,8 +188,8 @@ importers:
   plugins/github:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.7.0
-        version: 11.7.0(esbuild@0.28.2)
+        specifier: 12.0.0
+        version: 12.0.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -207,8 +207,8 @@ importers:
   plugins/shopify:
     dependencies:
       initiative-plugin-sdk:
-        specifier: 11.7.0
-        version: 11.7.0(esbuild@0.28.2)
+        specifier: 12.0.0
+        version: 12.0.0(esbuild@0.28.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.2
@@ -694,8 +694,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  initiative-plugin-sdk@11.7.0:
-    resolution: {integrity: sha512-F8Y9frEZ47UvE+4Q0huO2/xcfX+fnEEkgaNcCGdGZ3HvtRpodlSYKFBvznSwUEIBnN6OtosuRGF9ezGGEb/T1g==}
+  initiative-plugin-sdk@12.0.0:
+    resolution: {integrity: sha512-F3Hgd5gJhwfBjS+g48QGg15kQPtk6KgPRXM8biME9uZhuHl6cHgduC3VAvAibUYr/9C01UjeNhvJjWAtk6CGWg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -707,8 +707,8 @@ packages:
   json-schema-traverse@1.0.0:
     resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
-  jsonata@2.3.2:
-    resolution: {integrity: sha512-Qz7ePFlpo8VXx9YYlxje8ki0luPEXKopCB97a4GQcHA12qJWEZLd3KEBxjSyfjFmc2v0Tna0r17z/nY0jbTOJQ==}
+  jsonata@2.3.3:
+    resolution: {integrity: sha512-F7YHWbFEsv0ar9Azybz7H//PnFeLxlTSPaHymY+UkH1CrF/KxDDFMogQuuTPzdkrn9fku/NI9K0K6rk3gb0tVQ==}
     engines: {node: '>= 8'}
 
   lightningcss-android-arm64@1.33.0:
@@ -1227,16 +1227,16 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  initiative-plugin-sdk@11.7.0(esbuild@0.28.2):
+  initiative-plugin-sdk@12.0.0(esbuild@0.28.2):
     dependencies:
       ajv: 8.20.0
-      jsonata: 2.3.2
+      jsonata: 2.3.3
     optionalDependencies:
       esbuild: 0.28.2
 
   json-schema-traverse@1.0.0: {}
 
-  jsonata@2.3.2: {}
+  jsonata@2.3.3: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

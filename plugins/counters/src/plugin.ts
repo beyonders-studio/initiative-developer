@@ -210,9 +210,10 @@ export default definePlugin({
   // it converts today's counters into are the ones it has documented.
   uid: "TSJVTCM0S7GV2X",
   name: "Counters",
-  // The tool block is plug-in API 11.1's, a tool plug-in's dashboards 11.2's,
-  // and its rows and centered stacks 11.3's.
-  minPluginApi: "11.3",
+  // The oldest plug-in API contract this runs on: 12.0, the major of the SDK
+  // it is built on. A deployment serving another major, or an older minor,
+  // refuses it.
+  minPluginApi: "12.0",
   tool,
   // Its Counter board: one counter as the headline, its progress toward the
   // goal, and the rest of its group charted. Each tile is a query over the
@@ -280,6 +281,6 @@ export default definePlugin({
     // The first Initiative that builds a tool from a tool plug-in, and a
     // tool plug-in's dashboards.
     minAppVersion: "0.80.0",
-    releaseNotes: "Counters look as they did when they were built in: a group's counters one under another, or as a grid, each in its color with its name over its count. Needs an Initiative serving plug-in API 11.3.",
+    releaseNotes: "Built on initiative-plugin-sdk 12.0. Needs an Initiative serving plug-in API 12.0 (Initiative 0.85.0); an older one refuses to install it.",
   },
 });
