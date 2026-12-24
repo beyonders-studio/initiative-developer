@@ -1,0 +1,25 @@
+name: Tag Release
+
+# A push to main that merged a plug-in's release pull request is that release:
+# the shared tag workflow (beyonders-studio/.github) tags
+# <plug-in>-plugin-vX.Y.Z as the release app, which starts Plug-in releases
+# (plugin-releases.yml) as a tag the workflow's own token pushed would not,
+# and deletes the release branch. A release branch whose pull request closed
+# unmerged is deleted by the next cut.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  tag:
+    if: github.repository == 'beyonders-studio/initiative-developer'
+    uses: beyonders-studio/.github/.github/workflows/release-tag.yml@2b4b8e1342459255212335d8d544bf7c70f5063f
+    with:
+      same-branch: true
+    permissions:
+      contents: read
+      pull-requests: read
+    secrets: inherit
