@@ -16,13 +16,27 @@ A listing is added by a pull request that adds its source under
 `registry/sources/<publisher>/<listing>/`. Merging it publishes it.
 
 Each plug-in is released on its own, at the version in its `package.json`:
-its definition, manifest and registry listing take the version from there.
-**Actions → Release** (or `scripts/release/cut <folder> patch|minor|major`,
-with `--dry-run` to preview) opens a plug-in's release pull request: its
-version moved, its changelog's `[Unreleased]` section named for it, and its
-manifest and registry source rebuilt. Merging it publishes a GitHub Release
-tagged `<folder>-plugin-v<version>`, with that version's changelog section.
-A new plug-in needs a folder under `plugins/` and nothing else: CI
-(`plugins.yml`) and releases find it there.
+its definition, manifest and registry listing take the version from there,
+and only a release moves it. **Actions → Release** runs the release workflow
+every Beyonders Studio repository shares (`beyonders-studio/.github`) for the
+plug-in named by its folder. A code owner starts it, and a code owner
+approves each run; tick **dry-run** to see what it would do first.
+
+- **patch**, **minor** or **major** cuts `release/<folder>-plugin-v<version>`
+  from `main` and opens its pull request into `main`: the version moved, the
+  changelog's `[Unreleased]` section named for it, and the manifest and
+  registry source rebuilt (`scripts/release/prepare`). `releaseNotes` and
+  `minAppVersion` in the plug-in's `src/plugin.ts` are set on `main` before
+  the cut.
+- **backport** brings pull requests already merged into `main`
+  (**pull-requests**: `92, 93`) into the plug-in's open release (**into**:
+  `release/github-plugin-v10.0.1`), through a pull request into its branch.
+
+Merging the release pull request, with a merge commit so the tag names the
+commit its checks ran on, tags it `<folder>-plugin-v<version>`
+(`tag-release.yml`), and the tag publishes its GitHub Release, with that
+version's changelog section (`plugin-releases.yml`). A new plug-in needs a
+folder under `plugins/` and nothing else: CI (`plugins.yml`) and releases
+find it there.
 
 MIT licensed.

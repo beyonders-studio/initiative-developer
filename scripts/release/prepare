@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# What a plug-in's release changes besides its package.json version and
+# CHANGELOG.md: its manifest and its registry source, which take the version
+# from package.json. The shared Release workflow (beyonders-studio/.github)
+# runs it on the release branch once the version moves, and again after a
+# backport; what it changes is committed with the release. Running it twice
+# changes nothing the second time.
+#
+#   RELEASE_PACKAGE  the plug-in's folder, plugins/<plug-in>
+#
+# Needs the workspace installed (.github/actions/release-setup).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+package="${RELEASE_PACKAGE:?}"
+if [[ "$package" != plugins/* || "$package" == plugins/*/* || ! -f "$package/package.json" ]]; then
+    echo "::error::'$package' is not a plug-in's folder under plugins/." >&2
+    exit 1
+fi
+
+cd "$package"
+pnpm run --silent manifest
+pnpm run --silent listing

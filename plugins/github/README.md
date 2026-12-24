@@ -280,6 +280,6 @@ pnpm run listing         # at a release: manifest.json and the registry source
 `pnpm run listing` writes the plug-in's registry source under
 `registry/sources/beyonders-studio/<uid>/`: the listing, this version's manifest and
 `assets/avatar.png`, at the version in `package.json`, which the listing takes;
-`scripts/release/cut` runs it at a release.
+`scripts/release/prepare` runs it at a release.
 
 MIT licensed.
