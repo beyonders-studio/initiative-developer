@@ -7,16 +7,17 @@ name: Release
 # Both run the shared release workflow (beyonders-studio/.github), as the
 # release app, so what they open gets its CI. scripts/release/prepare rebuilds
 # the plug-in's manifest and registry source. Every run waits for a code
-# owner's approval (the release environment). A new plug-in needs nothing
-# added here.
+# owner's approval (the release environment). A new plug-in is added to the
+# plugin input's list.
 
 on:
   workflow_dispatch:
     inputs:
       plugin:
-        description: The plug-in, by its folder under plugins/ (such as github)
-        required: true
-        type: string
+        description: The plug-in to release
+        type: choice
+        # One per plug-in.
+        options: [counters, github, shopify]
       kind:
         description: patch, minor or major cuts a release; backport brings fixes into one
         type: choice
