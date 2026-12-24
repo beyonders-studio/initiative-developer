@@ -3,19 +3,14 @@ name: Plug-ins
 # Each plug-in under plugins/: typechecked, tested, and its committed manifest
 # checked against what its definition builds. A pull request checks the
 # plug-ins it changes, or all of them when it changes the workspace, a registry
-# source or this workflow; a push to main checks all of them. A new plug-in
-# needs nothing added here. The plug-ins are declarative: Initiative runs each
+# source or this workflow; a push to main checks all of them. Every pull
+# request runs it, so its one `Plug-ins` job is what the branch ruleset can
+# require (terraform/github in initiative_infra). A new plug-in needs nothing
+# added here. The plug-ins are declarative: Initiative runs each
 # from its manifest, so there is no image to build.
 
 on:
   pull_request:
-    paths:
-      - "plugins/**"
-      - "registry/sources/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/plugins.yml"
   push:
     branches: [main]
     paths:
@@ -91,3 +86,24 @@ jobs:
       - run: pnpm test
       # manifest.json is what the plug-in's definition builds, and it validates.
       - run: pnpm run manifest:check
+
+  # The one check to require: the plug-in jobs are named after what a pull
+  # request changes, and one that changes no plug-in runs none of them.
+  passed:
+    name: Plug-ins
+    needs: [which, check]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every plug-in it checked passed
+        env:
+          WHICH: ${{ needs.which.result }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          if [[ "$WHICH" == success && ( "$CHECK" == success || "$CHECK" == skipped ) ]]; then
+            echo "Which plug-ins: $WHICH. Their checks: $CHECK."
+          else
+            echo "::error::Which plug-ins: $WHICH. Their checks: $CHECK."
+            exit 1
+          fi
