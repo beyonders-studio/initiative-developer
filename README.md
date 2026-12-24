@@ -32,8 +32,9 @@ approves each run; tick **dry-run** to see what it would do first.
   (**pull-requests**: `92, 93`) into the plug-in's open release (**into**:
   `release/github-plugin-v10.0.1`), through a pull request into its branch.
 
-Merging the release pull request, with a merge commit so the tag names the
-commit its checks ran on, tags it `<folder>-plugin-v<version>`
+The release pull request merges itself once it is approved and its checks
+pass, as a merge commit so the tag names the commit they ran on. That tags it
+`<folder>-plugin-v<version>`
 (`tag-release.yml`), and the tag publishes its GitHub Release, with that
 version's changelog section (`plugin-releases.yml`). A new plug-in needs a
 folder under `plugins/`, which CI (`plugins.yml`) finds, and a line in the
