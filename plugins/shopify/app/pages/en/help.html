@@ -7,74 +7,7 @@ $app_bridge
 <title>Help · Initiative for Shopify</title>
 <link rel="preload" href="/shopify/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face {
-  font-family: Outfit;
-  src: url(/shopify/outfit.woff2) format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-:root {
-  --brand: #2563eb;
-  --brand-deep: #1d4ed8;
-  --tint: #eff6ff;
-  --tint-strong: #dbeafe;
-  --ink: #1d1b24;
-  --muted: #5d5868;
-  --line: #e8e4ef;
-  --paper: #fff;
-  color-scheme: light;
-}
-* { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.65 Outfit, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
-a { color: var(--brand); text-underline-offset: 3px; }
-a:hover { color: var(--brand-deep); }
-strong { font-weight: 600; }
-.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
-.bar { position: sticky; top: 0; z-index: 1; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 14px; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-.brand img { width: 28px; height: auto; }
-.for { font-size: 13px; font-weight: 500; color: var(--brand); background: var(--tint-strong); padding: 2px 10px; border-radius: 999px; }
-.hero { background: linear-gradient(180deg, var(--tint), var(--paper)); border-bottom: 1px solid var(--line); }
-.hero .wrap { padding-block: 56px 40px; }
-h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 12px; }
-.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
-.layout { display: grid; grid-template-columns: minmax(0, 720px); gap: 64px; padding-block: 48px 8px; }
-.toc { display: none; }
-@media (min-width: 1040px) {
-  .layout { grid-template-columns: minmax(0, 720px) 220px; justify-content: space-between; }
-  .toc { display: block; position: sticky; top: 96px; align-self: start; font-size: 14px; }
-}
-.toc p { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-.toc ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
-.toc li { margin: 0 0 10px; }
-.toc a { color: var(--muted); text-decoration: none; }
-.toc a:hover { color: var(--brand); }
-section { scroll-margin-top: 96px; padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
-section:last-child { border-bottom: 0; margin-bottom: 0; }
-h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; margin: 0 0 16px; }
-h3 { font-size: 18px; line-height: 1.3; font-weight: 600; margin: 0 0 6px; }
-p { margin: 0 0 16px; }
-.steps { list-style: none; counter-reset: step; margin: 24px 0; padding: 0; }
-.steps li { counter-increment: step; position: relative; padding: 3px 0 20px 48px; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; font-weight: 600; display: grid; place-items: center; }
-.steps li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 38px; bottom: 6px; width: 2px; background: var(--tint-strong); }
-.cards { display: grid; gap: 12px; }
-.card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-.card p { margin: 0; color: var(--muted); }
-.note { background: var(--tint); border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 0; }
-.facts { list-style: none; margin: 0; padding: 0; }
-.facts li { position: relative; padding: 0 0 12px 24px; }
-.facts li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
-footer { border-top: 1px solid var(--line); margin-top: 40px; }
-footer .wrap { display: flex; align-items: center; gap: 10px; padding-block: 24px; color: var(--muted); font-size: 14px; }
-footer img { width: 20px; height: auto; }
-@media (max-width: 600px) {
-  .wrap { padding-inline: 20px; }
-  h1 { font-size: 34px; }
-  .hero .wrap { padding-block: 40px 28px; }
-}
-</style>
+$style</style>
 </head>
 <body>
 $nav

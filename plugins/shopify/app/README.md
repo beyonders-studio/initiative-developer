@@ -7,18 +7,27 @@ page address and one webhook address, and both are the push relay's, in
 [initiative_infra](https://github.com/beyonders-studio/initiative_infra/tree/main/push-relay):
 
 - **The app's page** (`application_url`) is the relay's `/shopify`, built
-  from [`pages/home.html`](./pages/home.html) and
+  from [`pages/en/home.html`](./pages/en/home.html) and
   [`static/shopify.js`](./static/shopify.js). Inside a store's admin it shows
   the Initiative the store is connected to, or asks for one and opens the
   plug-in's connect page there.
 - **Help**, in the app's menu, is the relay's `/shopify/help`, from
-  [`pages/help.html`](./pages/help.html).
+  [`pages/en/help.html`](./pages/en/help.html) and
+  [`pages/help.css`](./pages/help.css).
 - **Webhooks**, the compliance topics included, go to the relay's
   `/shopify/webhooks`, which checks Shopify's signature and forwards each to
   the deployments holding the store.
 - **Redirect URLs** are each deployment's own connect callback.
 
 [`shopify.app.toml`](./shopify.app.toml) is the app's configuration.
+
+## Languages
+
+Each folder in `pages/` is a language, named by its code: `en`, `de`, `es`
+and `fr`. It holds that language's `home.html`, `help.html` and `nav.html`
+(the app's menu), with the script's messages in `home.html`. The relay serves
+the folder matching the admin's `locale`, and English for any other. A new
+language is a new folder with the same three files, marked up as `en`'s are.
 
 ## Shipping a page change
 

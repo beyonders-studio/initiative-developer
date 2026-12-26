@@ -6,6 +6,18 @@
 const { shop, hookDomain, publicId } = document.body.dataset;
 const storeName = shop.slice(0, -".myshopify.com".length);
 
+// The page's words, in its language (pages/<language>/home.html), with
+// {name} for each value filled in.
+const messages = JSON.parse(document.getElementById("messages").textContent);
+
+function message(key, values = {}) {
+  let text = messages[key];
+  for (const [name, value] of Object.entries(values)) {
+    text = text.replaceAll("{" + name + "}", value);
+  }
+  return text;
+}
+
 function show(id, shown = true) {
   document.getElementById(id).style.display = shown ? "" : "none";
 }
@@ -46,8 +58,10 @@ function showGuide(initiativeUrl) {
   const steps = [...document.querySelectorAll("#guide s-checkbox[id]")];
   const progress = () => {
     const done = 1 + steps.filter((step) => step.checked).length;
-    document.getElementById("guide-progress").textContent =
-      `${done} of ${steps.length + 1} steps completed`;
+    document.getElementById("guide-progress").textContent = message("progress", {
+      done,
+      total: steps.length + 1,
+    });
   };
   const tick = (step) => {
     step.checked = true;
@@ -89,7 +103,7 @@ function listHeld(initiatives) {
     name.textContent = host;
     const state = document.createElement("s-badge");
     state.tone = "success";
-    state.textContent = "Connected";
+    state.textContent = message("connected");
     const text = document.createElement("s-stack");
     text.gap = "small-300";
     text.alignItems = "start";
@@ -99,8 +113,8 @@ function listHeld(initiatives) {
     const open = document.createElement("s-button");
     open.href = url;
     open.target = "_blank";
-    open.accessibilityLabel = "Open " + host + " in a new tab";
-    open.textContent = "Open";
+    open.accessibilityLabel = message("openLabel", { host });
+    open.textContent = message("open");
     const row = document.createElement("s-grid");
     row.gridTemplateColumns = "auto 1fr auto";
     row.gap = "base";
@@ -130,8 +144,7 @@ async function showHeld() {
   } catch {
     const banner = document.createElement("s-banner");
     banner.tone = "critical";
-    banner.textContent =
-      "We couldn't check which Initiative this store is connected to. Reload the page to try again.";
+    banner.textContent = message("checkFailed");
     status.replaceWith(banner);
   }
 }
@@ -171,12 +184,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const origin = initiativeOrigin(field.value.trim());
   if (!origin) {
-    field.error =
-      "Enter your Initiative's address, ending in " +
-      hookDomain +
-      ", such as https://" +
-      hookDomain +
-      ".";
+    field.error = message("addressInvalid", { domain: hookDomain });
     field.focus();
     return;
   }

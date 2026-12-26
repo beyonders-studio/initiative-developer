@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+$app_bridge
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide · Initiative pour Shopify</title>
+<link rel="preload" href="/shopify/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+$style</style>
+</head>
+<body>
+$nav
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><img src="/shopify/logo.svg" alt="">Initiative</span>
+    <span class="for">pour Shopify</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Aide</h1>
+    <p class="lead">Connectez votre boutique Shopify à Initiative, voyez ce qui s'y affiche et ce que deviennent les données de la boutique.</p>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <main>
+    <section id="connect">
+      <h2>Connecter une boutique à Initiative</h2>
+      <p>L'app Initiative connecte cette boutique à l'Initiative où votre équipe travaille déjà, et à l'une de ses communautés. Vous devez être superadmin de cette communauté, la personne qui s'occupe de ses paramètres. Si la communauté n'a pas encore ajouté le plug-in Shopify, Initiative vous propose de l'ajouter en chemin.</p>
+      <ol class="steps">
+        <li>Dans l'interface administrateur Shopify, ouvrez <strong>Applications</strong>, puis <strong>Initiative</strong>.</li>
+        <li>Saisissez l'adresse à laquelle vous vous connectez à Initiative, par exemple https://initiativetasks.com, et sélectionnez <strong>Connecter</strong>.</li>
+        <li>Initiative s'ouvre à la place de l'interface administrateur Shopify. Connectez-vous si on vous le demande, puis choisissez la communauté à laquelle connecter la boutique.</li>
+        <li>Vérifiez la boutique indiquée et sélectionnez <strong>Connecter</strong>.</li>
+        <li>La première fois, Shopify vous demande d'approuver ce qu'Initiative peut lire et modifier. Approuvez-le.</li>
+      </ol>
+      <p>Initiative affiche <strong>Connecté</strong>. De retour dans l'interface administrateur Shopify, la page de l'app affiche votre Initiative avec un bouton pour l'ouvrir.</p>
+      <p class="note">Une boutique se connecte à une seule Initiative à la fois. Pour la passer à une autre, <a href="#disconnect">déconnectez-la</a> d'abord, puis connectez-la de nouveau avec l'adresse de l'autre Initiative.</p>
+    </section>
+
+    <section id="see">
+      <h2>Voir la boutique dans Initiative</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Le tableau de bord Store</h3>
+          <p>Dans les <strong>Tableaux de bord</strong> d'une initiative, sélectionnez <strong>Parcourir le marketplace</strong> et ajoutez <strong>Store</strong>. Il affiche les ventes du jour et de la semaine, les commandes à traiter, les retours en attente, ce qui sera bientôt épuisé et les meilleures ventes. Il est proposé dans les initiatives où travaille le plug-in Shopify.</p>
+        </div>
+        <div class="card">
+          <h3>Les commandes dans les tâches</h3>
+          <p>Dans n'importe quelle tâche, <strong>Lier une commande</strong> ajoute l'une des commandes de la boutique par son numéro, par exemple 1001. La tâche affiche le paiement, le traitement et le retour de la commande, et les tient à jour quand la commande change dans Shopify, en 15 minutes environ. <strong>Délier</strong> la retire de nouveau.</p>
+        </div>
+        <div class="card">
+          <h3>Automatisations</h3>
+          <p>Une automatisation peut démarrer quand une commande est passée, modifiée, payée, traitée, annulée ou remboursée, quand un retour est demandé, quand un produit est créé, modifié ou supprimé, ou quand le stock change dans un emplacement. Ses étapes peuvent ajouter une balise ou une note à une commande, modifier un produit ou une collection, ou définir le stock.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="plug-ins">
+      <h2>Laisser un autre plug-in utiliser la boutique</h2>
+      <p>Certains plug-ins du même éditeur, comme Hoard pour le stock et la production, passent par la boutique que vous avez connectée au lieu de la connecter de nouveau. Pour l'autoriser, un superadmin ouvre <strong>Paramètres</strong>, puis <strong>Intégrations</strong>, active <strong>Utiliser Shopify dans cette communauté</strong> pour ce plug-in et sélectionne <strong>Enregistrer</strong>. Il sélectionne ensuite <strong>Connecter</strong> sous <strong>Boutique Shopify</strong> dans la configuration du plug-in.</p>
+      <p>Chaque fois que la boutique est connectée de nouveau, ces plug-ins affichent <strong>Reconnecter</strong> jusqu'à ce que quelqu'un le sélectionne.</p>
+    </section>
+
+    <section id="disconnect">
+      <h2>Déconnecter une boutique</h2>
+      <p>Dans Initiative, un superadmin sélectionne <strong>Paramètres de Shopify</strong>, l'icône à côté de Shopify parmi les plug-ins de la barre latérale, puis <strong>Effacer</strong> sous <strong>Boutique Shopify</strong>.</p>
+      <p>Désinstaller l'app dans Shopify déconnecte la boutique de son Initiative et délie ses commandes de toutes les tâches.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Confidentialité et sécurité des données</h2>
+      <ul class="facts">
+        <li>Initiative lit et modifie la boutique via l'Admin API de Shopify, avec l'accès que vous avez approuvé en la connectant.</li>
+        <li>Le plug-in Shopify ne demande jamais à Shopify le nom, l'e-mail, le numéro de téléphone ni l'adresse d'un client.</li>
+        <li>Dans une tâche, Initiative conserve le numéro d'une commande ainsi que son paiement, son traitement et son retour, et rien sur le client.</li>
+        <li>Quand Shopify demande l'effacement des données d'un client, Initiative délie de toutes les tâches les commandes concernées.</li>
+        <li>Les notifications de Shopify parviennent à votre Initiative via notre relais, qui vérifie que chacune vient bien de Shopify et la transmet sans la modifier. Le relais conserve l'Initiative à laquelle chaque boutique est connectée, jamais le contenu d'une notification.</li>
+      </ul>
+    </section>
+  </main>
+
+  <nav class="toc" aria-label="Sur cette page">
+    <p>Sur cette page</p>
+    <ol>
+      <li><a href="#connect">Connecter une boutique</a></li>
+      <li><a href="#see">Voir la boutique dans Initiative</a></li>
+      <li><a href="#plug-ins">Laisser un autre plug-in l'utiliser</a></li>
+      <li><a href="#disconnect">Déconnecter une boutique</a></li>
+      <li><a href="#privacy">Confidentialité et sécurité des données</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img src="/shopify/logo.svg" alt="">
+    <span>En savoir plus sur <a href="https://$hook_domain" target="_blank">Initiative</a>.</span>
+  </div>
+</footer>
+</body>
+</html>
