@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+$app_bridge
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · Initiative for Shopify</title>
+<link rel="preload" href="/shopify/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: Outfit;
+  src: url(/shopify/outfit.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --brand: #2563eb;
+  --brand-deep: #1d4ed8;
+  --tint: #eff6ff;
+  --tint-strong: #dbeafe;
+  --ink: #1d1b24;
+  --muted: #5d5868;
+  --line: #e8e4ef;
+  --paper: #fff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.65 Outfit, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+a { color: var(--brand); text-underline-offset: 3px; }
+a:hover { color: var(--brand-deep); }
+strong { font-weight: 600; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
+.bar { position: sticky; top: 0; z-index: 1; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.brand img { width: 28px; height: auto; }
+.for { font-size: 13px; font-weight: 500; color: var(--brand); background: var(--tint-strong); padding: 2px 10px; border-radius: 999px; }
+.hero { background: linear-gradient(180deg, var(--tint), var(--paper)); border-bottom: 1px solid var(--line); }
+.hero .wrap { padding-block: 56px 40px; }
+h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 12px; }
+.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 720px); gap: 64px; padding-block: 48px 8px; }
+.toc { display: none; }
+@media (min-width: 1040px) {
+  .layout { grid-template-columns: minmax(0, 720px) 220px; justify-content: space-between; }
+  .toc { display: block; position: sticky; top: 96px; align-self: start; font-size: 14px; }
+}
+.toc p { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.toc ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
+.toc li { margin: 0 0 10px; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--brand); }
+section { scroll-margin-top: 96px; padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+section:last-child { border-bottom: 0; margin-bottom: 0; }
+h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 600; margin: 0 0 16px; }
+h3 { font-size: 18px; line-height: 1.3; font-weight: 600; margin: 0 0 6px; }
+p { margin: 0 0 16px; }
+.steps { list-style: none; counter-reset: step; margin: 24px 0; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding: 3px 0 20px 48px; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 15px; font-weight: 600; display: grid; place-items: center; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 38px; bottom: 6px; width: 2px; background: var(--tint-strong); }
+.cards { display: grid; gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.card p { margin: 0; color: var(--muted); }
+.note { background: var(--tint); border-left: 3px solid var(--brand); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 0; }
+.facts { list-style: none; margin: 0; padding: 0; }
+.facts li { position: relative; padding: 0 0 12px 24px; }
+.facts li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+footer { border-top: 1px solid var(--line); margin-top: 40px; }
+footer .wrap { display: flex; align-items: center; gap: 10px; padding-block: 24px; color: var(--muted); font-size: 14px; }
+footer img { width: 20px; height: auto; }
+@media (max-width: 600px) {
+  .wrap { padding-inline: 20px; }
+  h1 { font-size: 34px; }
+  .hero .wrap { padding-block: 40px 28px; }
+}
+</style>
+</head>
+<body>
+$nav
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><img src="/shopify/logo.svg" alt="">Initiative</span>
+    <span class="for">for Shopify</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Help</h1>
+    <p class="lead">Connect your Shopify store to Initiative, see what shows up there, and what happens to the store's data.</p>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <main>
+    <section id="connect">
+      <h2>Connect a store to Initiative</h2>
+      <p>The Initiative app connects this store to the Initiative your team already works in, and to one community there. You need to be that community's superadmin, the person who looks after its settings. If the community hasn't added the Shopify plug-in yet, Initiative asks you to add it on the way.</p>
+      <ol class="steps">
+        <li>In Shopify admin, open <strong>Apps</strong>, then <strong>Initiative</strong>.</li>
+        <li>Enter the address you sign in to Initiative at, such as https://initiativetasks.com, and select <strong>Connect</strong>.</li>
+        <li>Initiative opens in place of Shopify admin. Sign in if it asks, then choose the community to connect the store to.</li>
+        <li>Check the store it names, and select <strong>Connect</strong>.</li>
+        <li>The first time, Shopify asks you to approve what Initiative can read and change. Approve it.</li>
+      </ol>
+      <p>Initiative says <strong>Connected</strong>. Back in Shopify admin, the app's page shows your Initiative with a button to open it.</p>
+      <p class="note">A store connects to one Initiative at a time. To move it to another, <a href="#disconnect">disconnect it</a> first, then connect it again with the other Initiative's address.</p>
+    </section>
+
+    <section id="see">
+      <h2>See the store in Initiative</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>The Store dashboard</h3>
+          <p>In an initiative's <strong>Dashboards</strong>, select <strong>Browse the marketplace</strong> and add <strong>Store</strong>. It shows today's and this week's sales, orders to fulfill, returns waiting, what's running low and the best sellers. It's offered in the initiatives the Shopify plug-in works in.</p>
+        </div>
+        <div class="card">
+          <h3>Orders on tasks</h3>
+          <p>On any task, <strong>Link an order</strong> adds one of the store's orders by its number, such as 1001. The task shows the order's payment, fulfillment and return, and keeps them current as the order changes in Shopify, within about 15 minutes. <strong>Unlink</strong> takes it off again.</p>
+        </div>
+        <div class="card">
+          <h3>Automations</h3>
+          <p>An automation can start when an order is placed, changed, paid, fulfilled, canceled or refunded, when a return is requested, when a product is created, changed or deleted, or when stock changes at a location. Its steps can tag an order or add a note to it, change a product or a collection, or set stock.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="plug-ins">
+      <h2>Let another plug-in use the store</h2>
+      <p>Some plug-ins from the same publisher, such as Hoard for stock and production, work through the store you connected rather than connecting it again. To let one, a superadmin opens <strong>Settings</strong>, then <strong>Integrations</strong>, turns on <strong>Use Shopify in this community</strong> on that plug-in and selects <strong>Save</strong>, then selects <strong>Connect</strong> under <strong>Shopify store</strong> in its setup.</p>
+      <p>Each time the store is connected again, those plug-ins show <strong>Reconnect</strong> until somebody selects it.</p>
+    </section>
+
+    <section id="disconnect">
+      <h2>Disconnect a store</h2>
+      <p>In Initiative, a superadmin selects <strong>Shopify settings</strong>, the icon beside Shopify in the sidebar's plug-ins, then <strong>Clear</strong> under <strong>Shopify store</strong>.</p>
+      <p>Uninstalling the app in Shopify disconnects the store from its Initiative, and unlinks its orders from every task.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Data privacy and security</h2>
+      <ul class="facts">
+        <li>Initiative reads and changes the store through Shopify's Admin API, with the access you approved when you connected it.</li>
+        <li>The Shopify plug-in never asks Shopify for a customer's name, email, phone number or address.</li>
+        <li>On a task, Initiative keeps an order's number and its payment, fulfillment and return, and nothing about the customer.</li>
+        <li>When Shopify asks for a customer's data to be erased, Initiative unlinks the orders it names from every task.</li>
+        <li>Shopify's notifications reach your Initiative through our relay, which checks each one is Shopify's and passes it on unchanged. The relay keeps which Initiative each store is connected to, never what a notification says.</li>
+      </ul>
+    </section>
+  </main>
+
+  <nav class="toc" aria-label="On this page">
+    <p>On this page</p>
+    <ol>
+      <li><a href="#connect">Connect a store</a></li>
+      <li><a href="#see">See the store in Initiative</a></li>
+      <li><a href="#plug-ins">Let another plug-in use it</a></li>
+      <li><a href="#disconnect">Disconnect a store</a></li>
+      <li><a href="#privacy">Data privacy and security</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img src="/shopify/logo.svg" alt="">
+    <span>Learn more about <a href="https://$hook_domain" target="_blank">Initiative</a>.</span>
+  </div>
+</footer>
+</body>
+</html>

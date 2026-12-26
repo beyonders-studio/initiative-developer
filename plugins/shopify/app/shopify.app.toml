@@ -1,0 +1,51 @@
+# The official "Initiative" app on the Shopify App Store: one app for every
+# deployment we run, reached through the push relay (README.md here). Its
+# pages are pages/ and static/, beside this file.
+# Deployed with Shopify CLI (`shopify app deploy`); the keys are Shopify's
+# (shopify.dev/docs/apps/build/cli-for-apps/app-configuration).
+
+# The app's Client ID.
+# Not secret: the app's page carries it too. Its client secret is the relay's
+# alone (initiative_infra's docs/runbooks/push-relay.md).
+client_id = "6a67cff03dd69692d04679f49d1e63cb"
+name = "Initiative"
+# The relay's page for the app, which lists the Initiatives a store is
+# connected to and opens the plug-in's connect page on one of them.
+application_url = "https://push-relay.beyonders.studio/shopify"
+embedded = true
+
+[access_scopes]
+# Shopify-managed installation: the merchant grants these on install.
+scopes = "read_products,write_products,read_inventory,write_inventory,read_files,write_files,read_publications,write_publications,read_content,write_content,read_metaobjects,write_metaobjects,read_orders,write_orders,read_locations,read_metaobject_definitions,read_customers,read_returns,read_draft_orders"
+use_legacy_install_flow = false
+
+[auth]
+# Where each of our deployments finishes connecting a store.
+redirect_urls = [
+  "https://initiativetasks.com/api/v1/plugin-connections/callback",
+  "https://demo.initiativetasks.com/api/v1/plugin-connections/callback",
+]
+
+[webhooks]
+api_version = "2026-10"
+
+# All to the relay, which checks Shopify's signature and forwards each to the
+# deployments holding the store. The compliance topics are Shopify's
+# mandatory privacy webhooks.
+[[webhooks.subscriptions]]
+topics = [
+  "orders/create",
+  "orders/paid",
+  "orders/fulfilled",
+  "orders/cancelled",
+  "orders/updated",
+  "refunds/create",
+  "returns/request",
+  "products/create",
+  "products/update",
+  "products/delete",
+  "inventory_levels/update",
+  "app/uninstalled",
+]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "https://push-relay.beyonders.studio/shopify/webhooks"

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+$app_bridge
+<script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative</title>
+</head>
+<body data-shop="$shop" data-hook-domain="$hook_domain" data-public-id="$public_id">
+$nav
+<s-page heading="Initiative">
+  <s-paragraph id="held-status" role="status">
+    Checking which Initiative this store is connected to…
+  </s-paragraph>
+
+  <s-section id="start" accessibilityLabel="Connect this store" style="display: none;">
+    <s-stack gap="large">
+      <s-empty-state heading="Connect this store to Initiative">
+        <s-image slot="graphic" src="/shopify/logo.svg" alt="" inlineSize="auto"></s-image>
+        <s-text slot="subheading">Your orders, products and returns then show up in the Initiative your team works in, on its dashboards, tasks and automations.</s-text>
+      </s-empty-state>
+      <form id="connect" novalidate>
+        <s-stack gap="base">
+          <s-url-field id="address" name="address" label="Initiative address"
+            details="The address you sign in to Initiative at."
+            value="https://$hook_domain" autocomplete="url" required></s-url-field>
+          <s-stack direction="inline">
+            <s-button type="submit" variant="primary">Connect</s-button>
+          </s-stack>
+        </s-stack>
+      </form>
+    </s-stack>
+  </s-section>
+
+  <s-section id="guide" heading="Setup guide"
+    subheading="Two more steps, both in Initiative." style="display: none;">
+    <s-text slot="supplemental" id="guide-progress" color="subdued"></s-text>
+    <s-button slot="secondary-actions" id="guide-dismiss" accessibilityLabel="Dismiss guide"
+      variant="tertiary" tone="neutral" icon="x"></s-button>
+    <s-stack gap="small">
+      <s-checkbox label="Connect this store to an Initiative" checked disabled></s-checkbox>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-dashboard" label="Add the Store dashboard"></s-checkbox>
+        <s-button data-details="step-dashboard-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Toggle Add the Store dashboard details"></s-button>
+      </s-grid>
+      <s-grid id="step-dashboard-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">In an initiative's Dashboards, choose Browse the marketplace and add Store: today's and this week's sales, orders to fulfill, returns waiting, what's running low and the best sellers.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-dashboard" variant="primary" target="_blank">Open Initiative</s-button>
+        </s-stack>
+      </s-grid>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-automation" label="Start an automation from an order"></s-checkbox>
+        <s-button data-details="step-automation-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Toggle Start an automation from an order details"></s-button>
+      </s-grid>
+      <s-grid id="step-automation-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">In Automations, make one that starts from an order, such as a packing task for every order placed.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-automation" variant="primary" target="_blank">Open Initiative</s-button>
+        </s-stack>
+      </s-grid>
+    </s-stack>
+  </s-section>
+
+  <s-section id="held" heading="Your Initiative" style="display: none;">
+    <s-stack gap="base">
+      <s-stack id="held-list" gap="base"></s-stack>
+      <s-text color="subdued">A store connects to one Initiative at a time. To connect a different one, <s-link href="/shopify/help#disconnect">disconnect this one</s-link> first.</s-text>
+    </s-stack>
+  </s-section>
+  <s-stack alignItems="center" paddingBlock="large">
+    <s-text color="subdued">Learn more about <s-link href="/shopify/help">using Initiative with Shopify</s-link>.</s-text>
+  </s-stack>
+</s-page>
+<script src="/shopify/app.js" defer></script>
+</body>
+</html>
