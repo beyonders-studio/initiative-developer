@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+$app_bridge
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda · Initiative para Shopify</title>
+<link rel="preload" href="/shopify/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+$style</style>
+</head>
+<body>
+$nav
+<header class="bar">
+  <div class="wrap">
+    <span class="brand"><img src="/shopify/logo.svg" alt="">Initiative</span>
+    <span class="for">para Shopify</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Ayuda</h1>
+    <p class="lead">Conecta tu tienda de Shopify a Initiative, mira lo que aparece allí y qué pasa con los datos de la tienda.</p>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <main>
+    <section id="connect">
+      <h2>Conectar una tienda a Initiative</h2>
+      <p>La app Initiative conecta esta tienda al Initiative en el que tu equipo ya trabaja, y a una de sus comunidades. Tienes que ser superadministrador de esa comunidad, la persona que se ocupa de su configuración. Si la comunidad aún no ha añadido el complemento de Shopify, Initiative te pide que lo añadas por el camino.</p>
+      <ol class="steps">
+        <li>En el panel de control de Shopify, abre <strong>Aplicaciones</strong> y luego <strong>Initiative</strong>.</li>
+        <li>Escribe la dirección en la que inicias sesión en Initiative, como https://initiativetasks.com, y selecciona <strong>Conectar</strong>.</li>
+        <li>Initiative se abre en lugar del panel de control de Shopify. Inicia sesión si te lo pide y elige la comunidad a la que conectar la tienda.</li>
+        <li>Comprueba la tienda que indica y selecciona <strong>Conectar</strong>.</li>
+        <li>La primera vez, Shopify te pide que apruebes lo que Initiative puede leer y cambiar. Apruébalo.</li>
+      </ol>
+      <p>Initiative muestra <strong>Conectado</strong>. De vuelta en el panel de control de Shopify, la página de la app muestra tu Initiative con un botón para abrirlo.</p>
+      <p class="note">Una tienda se conecta a un solo Initiative a la vez. Para pasarla a otro, primero <a href="#disconnect">desconéctala</a> y luego vuelve a conectarla con la dirección del otro Initiative.</p>
+    </section>
+
+    <section id="see">
+      <h2>Ver la tienda en Initiative</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>El panel Store</h3>
+          <p>En los <strong>Paneles</strong> de una iniciativa, selecciona <strong>Explorar el marketplace</strong> y añade <strong>Store</strong>. Muestra las ventas de hoy y de esta semana, los pedidos por preparar, las devoluciones pendientes, lo que se está agotando y los más vendidos. Se ofrece en las iniciativas en las que trabaja el complemento de Shopify.</p>
+        </div>
+        <div class="card">
+          <h3>Pedidos en las tareas</h3>
+          <p>En cualquier tarea, <strong>Vincular un pedido</strong> añade uno de los pedidos de la tienda por su número, como 1001. La tarea muestra el pago, la preparación y la devolución del pedido, y los mantiene al día cuando el pedido cambia en Shopify, en unos 15 minutos. <strong>Desvincular</strong> lo quita de nuevo.</p>
+        </div>
+        <div class="card">
+          <h3>Automatizaciones</h3>
+          <p>Una automatización puede empezar cuando se realiza, cambia, paga, prepara, cancela o reembolsa un pedido, cuando se solicita una devolución, cuando se crea, cambia o elimina un producto, o cuando cambia el inventario en una ubicación. Sus pasos pueden etiquetar un pedido o añadirle una nota, cambiar un producto o una colección, o fijar el inventario.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="plug-ins">
+      <h2>Permitir que otro complemento use la tienda</h2>
+      <p>Algunos complementos del mismo editor, como Hoard para el inventario y la producción, trabajan a través de la tienda que conectaste en lugar de conectarla de nuevo. Para permitírselo a uno, un superadministrador abre <strong>Configuración</strong> y luego <strong>Integraciones</strong>, activa <strong>Usar Shopify en esta comunidad</strong> en ese complemento y selecciona <strong>Guardar</strong>. Después, en la configuración del complemento, selecciona <strong>Conectar</strong> en <strong>Tienda de Shopify</strong>.</p>
+      <p>Cada vez que se vuelve a conectar la tienda, esos complementos muestran <strong>Volver a conectar</strong> hasta que alguien lo selecciona.</p>
+    </section>
+
+    <section id="disconnect">
+      <h2>Desconectar una tienda</h2>
+      <p>En Initiative, un superadministrador selecciona <strong>Ajustes de Shopify</strong>, el icono junto a Shopify entre los complementos de la barra lateral, y luego <strong>Borrar</strong> en <strong>Tienda de Shopify</strong>.</p>
+      <p>Desinstalar la app en Shopify desconecta la tienda de su Initiative y desvincula sus pedidos de todas las tareas.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacidad y seguridad de los datos</h2>
+      <ul class="facts">
+        <li>Initiative lee y cambia la tienda a través de la Admin API de Shopify, con el acceso que aprobaste al conectarla.</li>
+        <li>El complemento de Shopify nunca pide a Shopify el nombre, el correo electrónico, el teléfono ni la dirección de un cliente.</li>
+        <li>En una tarea, Initiative guarda el número de un pedido y su pago, su preparación y su devolución, y nada sobre el cliente.</li>
+        <li>Cuando Shopify pide que se borren los datos de un cliente, Initiative desvincula de todas las tareas los pedidos que indica.</li>
+        <li>Las notificaciones de Shopify llegan a tu Initiative a través de nuestro servidor de reenvío, que comprueba que cada una sea de Shopify y la pasa sin cambios. El servidor de reenvío guarda a qué Initiative está conectada cada tienda, nunca lo que dice una notificación.</li>
+      </ul>
+    </section>
+  </main>
+
+  <nav class="toc" aria-label="En esta página">
+    <p>En esta página</p>
+    <ol>
+      <li><a href="#connect">Conectar una tienda</a></li>
+      <li><a href="#see">Ver la tienda en Initiative</a></li>
+      <li><a href="#plug-ins">Permitir que otro complemento la use</a></li>
+      <li><a href="#disconnect">Desconectar una tienda</a></li>
+      <li><a href="#privacy">Privacidad y seguridad de los datos</a></li>
+    </ol>
+  </nav>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img src="/shopify/logo.svg" alt="">
+    <span>Más información sobre <a href="https://$hook_domain" target="_blank">Initiative</a>.</span>
+  </div>
+</footer>
+</body>
+</html>

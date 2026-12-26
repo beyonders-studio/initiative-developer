@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+$app_bridge
+<script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative</title>
+</head>
+<body data-shop="$shop" data-hook-domain="$hook_domain" data-public-id="$public_id">
+$nav
+<s-page heading="Initiative">
+  <s-paragraph id="held-status" role="status">
+    Es wird geprüft, mit welcher Initiative dieser Shop verbunden ist…
+  </s-paragraph>
+
+  <s-section id="start" accessibilityLabel="Diesen Shop verbinden" style="display: none;">
+    <s-stack gap="large">
+      <s-empty-state heading="Diesen Shop mit Initiative verbinden">
+        <s-image slot="graphic" src="/shopify/logo.svg" alt="" inlineSize="auto"></s-image>
+        <s-text slot="subheading">Deine Bestellungen, Produkte und Retouren erscheinen dann in der Initiative, in der dein Team arbeitet: auf ihren Dashboards, in Aufgaben und in Automatisierungen.</s-text>
+      </s-empty-state>
+      <form id="connect" novalidate>
+        <s-stack gap="base">
+          <s-url-field id="address" name="address" label="Initiative-Adresse"
+            details="Die Adresse, unter der du dich bei Initiative anmeldest."
+            value="https://$hook_domain" autocomplete="url" required></s-url-field>
+          <s-stack direction="inline">
+            <s-button type="submit" variant="primary">Verbinden</s-button>
+          </s-stack>
+        </s-stack>
+      </form>
+    </s-stack>
+  </s-section>
+
+  <s-section id="guide" heading="Einrichtung"
+    subheading="Noch zwei Schritte, beide in Initiative." style="display: none;">
+    <s-text slot="supplemental" id="guide-progress" color="subdued"></s-text>
+    <s-button slot="secondary-actions" id="guide-dismiss" accessibilityLabel="Anleitung ausblenden"
+      variant="tertiary" tone="neutral" icon="x"></s-button>
+    <s-stack gap="small">
+      <s-checkbox label="Diesen Shop mit einer Initiative verbinden" checked disabled></s-checkbox>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-dashboard" label="Das Dashboard Store hinzufügen"></s-checkbox>
+        <s-button data-details="step-dashboard-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Details zum Dashboard Store ein- oder ausblenden"></s-button>
+      </s-grid>
+      <s-grid id="step-dashboard-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">Wähle in den Dashboards einer Initiative Marktplatz durchstöbern und füge Store hinzu: die Umsätze von heute und dieser Woche, zu versendende Bestellungen, wartende Retouren, was knapp wird, und die Bestseller.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-dashboard" variant="primary" target="_blank">Initiative öffnen</s-button>
+        </s-stack>
+      </s-grid>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-automation" label="Eine Automatisierung mit einer Bestellung starten"></s-checkbox>
+        <s-button data-details="step-automation-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Details zur Automatisierung ein- oder ausblenden"></s-button>
+      </s-grid>
+      <s-grid id="step-automation-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">Erstelle in Automations eine Automatisierung, die mit einer Bestellung startet, etwa eine Packaufgabe für jede neue Bestellung.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-automation" variant="primary" target="_blank">Initiative öffnen</s-button>
+        </s-stack>
+      </s-grid>
+    </s-stack>
+  </s-section>
+
+  <s-section id="held" heading="Deine Initiative" style="display: none;">
+    <s-stack gap="base">
+      <s-stack id="held-list" gap="base"></s-stack>
+      <s-text color="subdued">Ein Shop ist immer nur mit einer Initiative verbunden. Um eine andere zu verbinden, <s-link href="/shopify/help#disconnect">trenne zuerst diese</s-link>.</s-text>
+    </s-stack>
+  </s-section>
+  <s-stack alignItems="center" paddingBlock="large">
+    <s-text color="subdued">Erfahre mehr darüber, <s-link href="/shopify/help">wie du Initiative mit Shopify nutzt</s-link>.</s-text>
+  </s-stack>
+</s-page>
+<script type="application/json" id="messages">
+{
+  "connected": "Verbunden",
+  "open": "Öffnen",
+  "openLabel": "{host} in einem neuen Tab öffnen",
+  "progress": "{done} von {total} Schritten erledigt",
+  "checkFailed": "Wir konnten nicht prüfen, mit welcher Initiative dieser Shop verbunden ist. Lade die Seite neu, um es noch einmal zu versuchen.",
+  "addressInvalid": "Gib die Adresse deiner Initiative ein. Sie endet auf {domain}, etwa https://{domain}."
+}
+</script>
+<script src="/shopify/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+$app_bridge
+<script src="https://cdn.shopify.com/shopifycloud/polaris-2.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative</title>
+</head>
+<body data-shop="$shop" data-hook-domain="$hook_domain" data-public-id="$public_id">
+$nav
+<s-page heading="Initiative">
+  <s-paragraph id="held-status" role="status">
+    Comprobando a qué Initiative está conectada esta tienda…
+  </s-paragraph>
+
+  <s-section id="start" accessibilityLabel="Conectar esta tienda" style="display: none;">
+    <s-stack gap="large">
+      <s-empty-state heading="Conecta esta tienda a Initiative">
+        <s-image slot="graphic" src="/shopify/logo.svg" alt="" inlineSize="auto"></s-image>
+        <s-text slot="subheading">Así tus pedidos, productos y devoluciones aparecen en el Initiative en el que trabaja tu equipo, en sus paneles, tareas y automatizaciones.</s-text>
+      </s-empty-state>
+      <form id="connect" novalidate>
+        <s-stack gap="base">
+          <s-url-field id="address" name="address" label="Dirección de Initiative"
+            details="La dirección en la que inicias sesión en Initiative."
+            value="https://$hook_domain" autocomplete="url" required></s-url-field>
+          <s-stack direction="inline">
+            <s-button type="submit" variant="primary">Conectar</s-button>
+          </s-stack>
+        </s-stack>
+      </form>
+    </s-stack>
+  </s-section>
+
+  <s-section id="guide" heading="Guía de configuración"
+    subheading="Faltan dos pasos, los dos en Initiative." style="display: none;">
+    <s-text slot="supplemental" id="guide-progress" color="subdued"></s-text>
+    <s-button slot="secondary-actions" id="guide-dismiss" accessibilityLabel="Descartar la guía"
+      variant="tertiary" tone="neutral" icon="x"></s-button>
+    <s-stack gap="small">
+      <s-checkbox label="Conectar esta tienda a un Initiative" checked disabled></s-checkbox>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-dashboard" label="Añadir el panel Store"></s-checkbox>
+        <s-button data-details="step-dashboard-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Mostrar u ocultar los detalles del panel Store"></s-button>
+      </s-grid>
+      <s-grid id="step-dashboard-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">En los Paneles de una iniciativa, elige Explorar el marketplace y añade Store: las ventas de hoy y de esta semana, los pedidos por preparar, las devoluciones pendientes, lo que se está agotando y los más vendidos.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-dashboard" variant="primary" target="_blank">Abrir Initiative</s-button>
+        </s-stack>
+      </s-grid>
+      <s-divider></s-divider>
+      <s-grid gridTemplateColumns="1fr auto" gap="base" alignItems="center">
+        <s-checkbox id="step-automation" label="Iniciar una automatización con un pedido"></s-checkbox>
+        <s-button data-details="step-automation-details" variant="tertiary" icon="chevron-down"
+          accessibilityLabel="Mostrar u ocultar los detalles de la automatización"></s-button>
+      </s-grid>
+      <s-grid id="step-automation-details" gap="small-200" paddingInlineStart="large-200" style="display: none;">
+        <s-paragraph color="subdued">En Automations, crea una que empiece con un pedido, como una tarea de empaquetado para cada pedido nuevo.</s-paragraph>
+        <s-stack direction="inline">
+          <s-button data-step="step-automation" variant="primary" target="_blank">Abrir Initiative</s-button>
+        </s-stack>
+      </s-grid>
+    </s-stack>
+  </s-section>
+
+  <s-section id="held" heading="Tu Initiative" style="display: none;">
+    <s-stack gap="base">
+      <s-stack id="held-list" gap="base"></s-stack>
+      <s-text color="subdued">Una tienda se conecta a un solo Initiative a la vez. Para conectar otro, primero <s-link href="/shopify/help#disconnect">desconecta este</s-link>.</s-text>
+    </s-stack>
+  </s-section>
+  <s-stack alignItems="center" paddingBlock="large">
+    <s-text color="subdued">Más información sobre <s-link href="/shopify/help">cómo usar Initiative con Shopify</s-link>.</s-text>
+  </s-stack>
+</s-page>
+<script type="application/json" id="messages">
+{
+  "connected": "Conectado",
+  "open": "Abrir",
+  "openLabel": "Abrir {host} en una pestaña nueva",
+  "progress": "{done} de {total} pasos completados",
+  "checkFailed": "No hemos podido comprobar a qué Initiative está conectada esta tienda. Vuelve a cargar la página para intentarlo de nuevo.",
+  "addressInvalid": "Escribe la dirección de tu Initiative, que termina en {domain}, como https://{domain}."
+}
+</script>
+<script src="/shopify/app.js" defer></script>
+</body>
+</html>
