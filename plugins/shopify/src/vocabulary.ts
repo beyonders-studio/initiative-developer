@@ -89,7 +89,7 @@ export const EMIT = {
   stockChanged: "stock-changed",
 } as const;
 
-/** What a task holds of Shopify's, by metadata key. */
+/** What a task holds of Shopify's, by property key. */
 export const FIELD = {
   orders: "shopify.orders",
 } as const;
