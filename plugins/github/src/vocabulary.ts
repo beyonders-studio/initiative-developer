@@ -75,7 +75,7 @@ export const EMIT = {
 
 export const READ_IDS = ids(READ);
 
-/** What a task holds of GitHub's: the values Initiative keeps for the plug-in, by metadata key. */
+/** What a task holds of GitHub's: the values Initiative keeps for the plug-in, by property key. */
 export const FIELD = {
   pullRequests: "github.pull_requests",
   branches: "github.branches",
