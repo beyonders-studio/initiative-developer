@@ -98,8 +98,8 @@ describe("manifest", () => {
     );
   });
 
-  it("needs plug-in API contract 12.0", () => {
-    expect(manifest.min_plugin_api).toBe("12.0");
+  it("needs plug-in API contract 13.0", () => {
+    expect(manifest.min_plugin_api).toBe("13.0");
   });
 
   it("lets every role in an initiative use it until the community says otherwise", () => {
