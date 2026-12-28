@@ -89,10 +89,10 @@ export default definePlugin({
   publicId: PUBLIC_ID,
   uid: LISTING_UID,
   name: "Shopify",
-  // The oldest plug-in API contract this runs on: 12.0, the major of the SDK
+  // The oldest plug-in API contract this runs on: 13.0, the major of the SDK
   // it is built on. A deployment serving another major, or an older minor,
   // refuses it.
-  minPluginApi: "12.0",
+  minPluginApi: "13.0",
   hosts: ["*.myshopify.com", "apps.shopify.com"],
   // Shopify takes the token in its own header, bare.
   auth: { header: "X-Shopify-Access-Token", prefix: "" },
@@ -481,6 +481,6 @@ export default definePlugin({
     // The oldest Initiative that lends a connection; an older one refuses
     // this manifest.
     minAppVersion: "0.84.0",
-    releaseNotes: "Built on initiative-plugin-sdk 12.0. Needs an Initiative serving plug-in API 12.0 (Initiative 0.85.0); an older one refuses to install it.",
+    releaseNotes: "Built on initiative-plugin-sdk 13.0. Needs an Initiative serving plug-in API 13.0 (Initiative 0.86.0); an older one refuses to install it.",
   },
 });
